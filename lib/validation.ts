@@ -1,0 +1,133 @@
+/**
+ * Appointment enquiry validation — shared by the browser (real-time feedback)
+ * and the server (authoritative). Pure functions, no dependencies.
+ */
+import { clinic } from './site'
+import { serviceOptions } from './services'
+
+export const TIMEZONE = 'Asia/Kolkata'
+export const MAX_DAYS_AHEAD = 90
+export const LIMITS = { name: 70, message: 500 } as const
+
+export type EnquiryInput = {
+  name: string
+  phone: string
+  date: string
+  time: string
+  service: string
+  message: string
+  consent: boolean
+}
+
+export type FieldErrors = Partial<Record<keyof EnquiryInput, string>>
+
+/** Today's date (YYYY-MM-DD) and minutes since midnight in India Standard Time. */
+export function nowInIndia(now: Date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '00'
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, minutes: Number(get('hour')) * 60 + Number(get('minute')) }
+}
+
+export function addDays(isoDate: string, days: number) {
+  const d = new Date(`${isoDate}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+const toMinutes = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+
+/** Normalise an Indian mobile number to 10 digits, or return null if invalid. */
+export function normalisePhone(raw: string): string | null {
+  let digits = String(raw || '').replace(/[\s\-().]/g, '')
+  if (digits.startsWith('+91')) digits = digits.slice(3)
+  else if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2)
+  else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1)
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null
+}
+
+/** Strip control characters and collapse whitespace; keeps text safe for storage/display. */
+export function cleanText(raw: unknown, max: number, multiline = false): string {
+  let s = typeof raw === 'string' ? raw : ''
+  s = s.replace(/\r\n?/g, '\n')
+  if (!multiline) s = s.replace(/[\n\t]/g, ' ')
+  s = s.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+  s = multiline ? s.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ')
+  return s.trim().slice(0, max)
+}
+
+export function validateField<K extends keyof EnquiryInput>(field: K, input: EnquiryInput, now: Date = new Date()): string | undefined {
+  const today = nowInIndia(now)
+  switch (field) {
+    case 'name': {
+      const v = input.name.trim()
+      if (!v) return 'Please enter the patient’s name.'
+      if (v.length < 2) return 'Please enter at least 2 characters.'
+      if (v.length > LIMITS.name) return `Please keep the name under ${LIMITS.name} characters.`
+      if (!/^[\p{L}\p{M} .'-]+$/u.test(v)) return 'Please use letters only.'
+      return
+    }
+    case 'phone':
+      if (!input.phone.trim()) return 'Please enter a mobile number.'
+      if (!normalisePhone(input.phone)) return 'Please enter a valid 10-digit Indian mobile number (starting 6–9).'
+      return
+    case 'date': {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return 'Please choose a preferred date.'
+      if (Number.isNaN(Date.parse(`${input.date}T00:00:00Z`))) return 'Please choose a valid date.'
+      if (input.date < today.date) return 'Please choose today or a future date.'
+      if (input.date > addDays(today.date, MAX_DAYS_AHEAD)) return `Please choose a date within the next ${MAX_DAYS_AHEAD} days.`
+      return
+    }
+    case 'time': {
+      if (!/^\d{2}:\d{2}$/.test(input.time)) return 'Please choose a preferred time.'
+      const t = toMinutes(input.time)
+      if (t < toMinutes(clinic.hours.opens) || t > toMinutes(clinic.lastAppointment))
+        return `Please choose a time between 8:00 AM and 9:30 PM (clinic hours ${clinic.hours.display}).`
+      if (input.date === today.date && t < today.minutes + 30) return 'That time has passed today — please choose a later time or another day.'
+      return
+    }
+    case 'service':
+      if (!serviceOptions.includes(input.service)) return 'Please choose a service.'
+      return
+    case 'message':
+      if (input.message.length > LIMITS.message) return `Please keep the message under ${LIMITS.message} characters.`
+      return
+    case 'consent':
+      if (input.consent !== true) return 'Please agree so the clinic can contact you about this appointment.'
+      return
+  }
+}
+
+export const FIELDS: (keyof EnquiryInput)[] = ['name', 'phone', 'date', 'time', 'service', 'message', 'consent']
+
+export function validateEnquiry(input: EnquiryInput, now: Date = new Date()): FieldErrors {
+  const errors: FieldErrors = {}
+  for (const f of FIELDS) {
+    const e = validateField(f, input, now)
+    if (e) errors[f] = e
+  }
+  return errors
+}
+
+/** Coerce an untrusted request body into an EnquiryInput (server side). */
+export function parseEnquiry(body: Record<string, unknown>): EnquiryInput {
+  return {
+    name: cleanText(body.name, LIMITS.name + 10),
+    phone: cleanText(body.phone, 20),
+    date: cleanText(body.date, 10),
+    time: cleanText(body.time, 5),
+    service: cleanText(body.service, 80),
+    message: cleanText(body.message, LIMITS.message + 10, true),
+    consent: body.consent === true,
+  }
+}

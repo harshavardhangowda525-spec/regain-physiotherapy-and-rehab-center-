@@ -1,0 +1,32 @@
+import type { Metadata } from 'next'
+import { services } from '@/lib/services'
+import { clinic } from '@/lib/site'
+import { ServiceGrid } from '@/components/ServiceGrid'
+import { CtaBand, PageBanner } from '@/components/Sections'
+
+export const metadata: Metadata = {
+  title: 'Physiotherapy Treatments in Parappana Agrahara | Regain Physiotherapy & Rehab',
+  description: `Explore physiotherapy and rehabilitation services at ${clinic.name}, Parappana Agrahara, Bangalore — back & neck, sports, joints, post-surgery, strength and mobility.`,
+  alternates: { canonical: '/treatments' },
+  openGraph: { url: '/treatments', title: 'Physiotherapy Treatments | Regain Physiotherapy & Rehab' },
+}
+
+export default function TreatmentsPage() {
+  return (
+    <>
+      <PageBanner
+        kicker="Physiotherapy & rehab"
+        title={<>Physiotherapy treatments in <em>Parappana Agrahara</em></>}
+        lead="Choose a treatment to see what an assessment could cover and what to expect at your visit."
+        crumbs={[{ name: 'Treatments', path: '/treatments' }]}
+      />
+      <section className="collection blockpad" aria-label="Treatments">
+        <div className="wrap" style={{ marginTop: -20 }}>
+          <ServiceGrid services={services} />
+          <p className="note center" style={{ marginTop: 32 }}>Not sure which applies to you? Choose “General physiotherapy / not sure” when you enquire.</p>
+        </div>
+      </section>
+      <CtaBand />
+    </>
+  )
+}
