@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design concept — Regain Physiotherapy &amp; Rehab (homepage v3)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════ Tokens (approved palette, unchanged) ═══════════ */
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root {
+  --ink: #0a3735; --sea: #00786c; --jade: #006b61; --mist: #edf9f5; --tint: #dff6ee;
+  --mint: #52c3a5; --glow: #8af0d2; --emerald: #063f3c; --night: #032b29; --body: #3e5b58;
+  --line: #0b62551a; --amber: #e7a33c;
+  --ease: cubic-bezier(.17,.7,.2,1); --spring: cubic-bezier(.34,1.56,.64,1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.22 0 0 0 0 0.2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sans: 'Manrope', system-ui, sans-serif; --serif: 'Instrument Serif', Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); color: var(--ink); background: #fbfefd; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+img, svg { display: block; }
+.wrap { width: min(1220px, 100% - 40px); margin-inline: auto; }
+em.s { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+.kicker { display: inline-flex; align-items: center; gap: 10px; font-size: .74rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--sea); }
+.kicker::before { content: ''; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--mint), var(--sea)); }
+h2.big { font-size: clamp(2.1rem, 4.4vw, 3.7rem); line-height: 1.02; letter-spacing: -.045em; font-weight: 800; margin: 14px 0 14px; }
+.lead { font-size: 1.08rem; line-height: 1.7; color: var(--body); max-width: 56ch; }
+section { position: relative; }
+.pad { padding: clamp(70px, 9vw, 130px) 0; }
+
+/* Concept banner (not part of the site) */
+.conceptTag { position: fixed; z-index: 90; left: 50%; top: 10px; translate: -50% 0; background: #111; color: #fff; font-size: .72rem; font-weight: 700; padding: 6px 12px; border-radius: 99px; letter-spacing: .04em; opacity: .82; pointer-events: none; }
+.ph { position: relative; }
+.ph::after { content: attr(data-ph); position: absolute; left: 12px; bottom: 12px; z-index: 3; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #7a4b00; background: #fff4dc; border: 1px dashed #e0a843; padding: 5px 9px; border-radius: 8px; }
+
+/* Buttons */
+.btn { --bg: var(--ink); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 99px; border: 0; cursor: pointer; font-weight: 750; font-size: .98rem; letter-spacing: -.01em; white-space: nowrap; transition: transform .35s var(--spring), box-shadow .35s, background .3s; isolation: isolate; overflow: hidden; }
+.btn svg { width: 19px; height: 19px; flex: none; }
+.btn.primary { color: #fff; background: linear-gradient(135deg, #00897b, var(--jade) 45%, var(--emerald)); box-shadow: 0 14px 30px -12px #00786caa, inset 0 1px 0 #ffffff40; }
+.btn.primary::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, #ffffff55 50%, transparent 70%); translate: -120% 0; transition: translate .9s var(--ease); }
+.btn.primary:hover::after { translate: 120% 0; }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -14px #00786ccc; }
+.btn.glass { background: #ffffffb8; border: 1px solid #0b625524; backdrop-filter: blur(10px); }
+.btn.glass:hover { transform: translateY(-2px); background: #fff; }
+.btn.light { background: #fff; color: var(--ink); }
+.btn.ghost { color: #fff; border: 1px solid #ffffff40; background: #ffffff10; backdrop-filter: blur(6px); }
+.btn.wa { color: #fff; background: linear-gradient(135deg, #25d366, #128c7e); box-shadow: 0 14px 30px -12px #128c7eaa; }
+.btn.xl { min-height: 60px; font-size: 1.05rem; padding: 0 30px; }
+.btn.block { width: 100%; }
+
+/* ═══════════ Top info bar ═══════════ */
+.topbar { background: var(--night); color: #d3efe7; font-size: .82rem; font-weight: 600; }
+.topbar .wrap { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; }
+.topbar span { display: inline-flex; align-items: center; gap: 8px; }
+.topbar svg { width: 15px; height: 15px; color: var(--mint); }
+.openDot { width: 8px; height: 8px; border-radius: 50%; background: #3ee08f; box-shadow: 0 0 0 0 #3ee08f88; animation: ping 2s infinite; }
+.openDot.closed { background: #f0a541; animation: none; }
+@keyframes ping { 70% { box-shadow: 0 0 0 8px #3ee08f00; } 100% { box-shadow: 0 0 0 0 #3ee08f00; } }
+
+/* ═══════════ Header ═══════════ */
+header.site { position: sticky; top: 0; z-index: 50; background: #ffffffcc; backdrop-filter: saturate(1.6) blur(16px); border-bottom: 1px solid #0b625512; }
+header.site .wrap { display: flex; align-items: center; gap: 28px; height: 78px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo svg { width: 46px; height: 46px; }
+.logo b { display: block; font-size: 1.42rem; letter-spacing: -.04em; line-height: 1; color: var(--sea); }
+.logo small { display: block; font-size: .68rem; font-weight: 700; color: var(--ink); margin-top: 3px; }
+nav.main { display: flex; gap: 26px; margin-left: auto; font-weight: 650; font-size: .93rem; }
+nav.main a { position: relative; padding: 6px 0; }
+nav.main a::after { content: ''; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; background: var(--sea); transition: right .35s var(--ease); }
+nav.main a:hover::after { right: 0; }
+.hcall { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: .93rem; }
+.hcall svg { width: 18px; height: 18px; color: var(--sea); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--mint), var(--sea)); }
+
+/* ═══════════ Hero ═══════════ */
+.hero { overflow: hidden; isolation: isolate; padding: 40px 0 80px;
+  background: var(--grain), radial-gradient(ellipse at 85% 0%, #c9f5e6 0%, #0000 55%), radial-gradient(ellipse at 0% 100%, #d7f4ea 0%, #0000 50%), linear-gradient(170deg, #f6fdfa, #e6f7f1); }
+.aurora { position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); opacity: .7; }
+.aurora.a1 { width: 520px; height: 520px; right: -120px; top: -160px; background: radial-gradient(circle, #8ff0cf, #0000 65%); animation: float1 16s ease-in-out infinite alternate; }
+.aurora.a2 { width: 460px; height: 460px; left: 30%; bottom: -260px; background: radial-gradient(circle, #a7e9e0, #0000 65%); animation: float2 19s ease-in-out infinite alternate; }
+@keyframes float1 { to { transform: translate(-90px, 80px) scale(1.15); } }
+@keyframes float2 { to { transform: translate(120px, -60px) scale(.9); } }
+.dots { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(#00786c22 1.2px, transparent 1.2px); background-size: 26px 26px; mask-image: radial-gradient(ellipse at 30% 40%, #000 10%, transparent 65%); }
+.flowsvg { position: absolute; z-index: -1; inset: auto -5% -10% -5%; width: 110%; height: 70%; opacity: .55; }
+.flowsvg path { fill: none; stroke: url(#fl); stroke-width: 1.1; stroke-dasharray: 8 14; animation: dash 30s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -440; } }
+
+.heroGrid > * { min-width: 0; }
+.heroGrid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 99px; background: #ffffffc8; border: 1px solid #0b625520; font-weight: 700; font-size: .85rem; box-shadow: 0 6px 20px -12px #00574d55; }
+.pill i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sea); color: #fff; font-style: normal; }
+.pill i svg { width: 14px; height: 14px; }
+.hero h1 { font-size: clamp(2.6rem, 5vw, 4.5rem); line-height: .98; letter-spacing: -.055em; font-weight: 800; margin: 22px 0 22px; }
+.hero h1 .line { display: block; overflow: hidden; padding-bottom: .06em; }
+.hero h1 .line > span { display: inline-block; animation: up 1s var(--ease) both; }
+.hero h1 .line:nth-child(2) > span { animation-delay: .08s; }
+.hero h1 .line:nth-child(3) > span { animation-delay: .16s; }
+@keyframes up { from { transform: translateY(105%); } }
+.hero h1 em.s { color: var(--sea); position: relative; font-size: 1.06em; }
+.hero h1 em.s svg { position: absolute; left: 0; bottom: -.08em; width: 100%; height: .3em; overflow: visible; }
+.hero h1 em.s svg path { fill: none; stroke: var(--mint); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.4s .7s var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.hero .lead { font-size: 1.14rem; animation: fade .9s .25s var(--ease) both; }
+@keyframes fade { from { opacity: 0; transform: translateY(14px); } }
+.quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; animation: fade .9s .35s var(--ease) both; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; animation: fade .9s .45s var(--ease) both; }
+.fact { display: flex; gap: 11px; align-items: center; padding: 10px 16px 10px 10px; white-space: nowrap; border-radius: 18px; background: #ffffff9e; border: 1px solid #ffffff; box-shadow: 0 10px 26px -20px #00574d70; }
+.fact .ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(140deg, var(--tint), #c3eee0); color: var(--sea); }
+.fact .ic svg { width: 19px; height: 19px; }
+.fact b { display: block; font-size: .92rem; letter-spacing: -.01em; }
+.fact span { font-size: .78rem; color: var(--body); line-height: 1.35; display: block; margin-top: 2px; }
+
+/* Booking card — the hero's centre of gravity */
+.bookWrap { position: relative; animation: rise 1.1s .2s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.97); } }
+.book { position: relative; border-radius: 30px; padding: 24px 24px 20px; background: #ffffffe8; backdrop-filter: blur(18px); box-shadow: 0 40px 90px -40px #04524a88, 0 0 0 1px #ffffff inset; }
+.book::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; background: conic-gradient(from var(--spin), #52c3a5, #00786c, #c6f7e7 40%, #00786c, #52c3a5); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: spin 6s linear infinite; }
+@keyframes spin { to { --spin: 360deg; } }
+.book h2 { font-size: 1.6rem; letter-spacing: -.04em; line-height: 1.1; }
+.book .sub { font-size: .88rem; color: var(--body); margin-top: 6px; }
+.badgeNow { display: inline-flex; align-items: center; gap: 7px; font-size: .74rem; font-weight: 800; color: #0a6b45; background: #defbea; padding: 5px 10px; border-radius: 99px; }
+.badgeNow.closed { color: #7a4b00; background: #fff1d6; }
+.bhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.step { margin-top: 13px; }
+.step > label, .step > .lbl { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #4d6865; margin-bottom: 9px; }
+.step > .lbl i { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.chips { -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; scroll-snap-type: x mandatory; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; scroll-snap-align: start; border: 1px solid #0b625526; background: #fff; border-radius: 14px; padding: 9px 13px; cursor: pointer; font-weight: 700; font-size: .86rem; transition: all .25s var(--ease); text-align: center; }
+.chip small { display: block; font-size: .7rem; font-weight: 600; color: #5d7774; }
+.chip:hover { border-color: var(--sea); transform: translateY(-1px); }
+.chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 8px 18px -10px #0a3735; }
+.chip[aria-pressed='true'] small { color: #a9e6d6; }
+.chip:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+.dateChip { min-width: 60px; padding: 6px 10px; }
+.dateChip b { display: block; font-size: 1.15rem; letter-spacing: -.03em; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--mist); margin-bottom: 9px; }
+.tabs button { border: 0; background: none; padding: 6px 12px; border-radius: 9px; font-weight: 700; font-size: .8rem; cursor: pointer; color: #4d6865; }
+.tabs button[aria-selected='true'] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -4px #00574d66; }
+.slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.slots .chip { padding: 8px 2px; font-size: .8rem; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.in { width: 100%; height: 50px; border: 1px solid #0b625530; border-radius: 14px; padding: 0 14px; background: #fff; outline: none; transition: border-color .2s, box-shadow .2s; font-size: .95rem; }
+.in:focus { border-color: var(--sea); box-shadow: 0 0 0 4px #00786c1f; }
+select.in { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300786c' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.book .btn { margin-top: 12px; }
+.trustline { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: .76rem; color: #5d7774; margin-top: 10px; text-align: center; }
+.trustline svg { width: 14px; height: 14px; color: var(--sea); flex: none; }
+.err { color: #a0231b; font-size: .8rem; font-weight: 700; margin-top: 6px; min-height: 1em; }
+.floatCard { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 16px; background: #fff; box-shadow: 0 20px 40px -20px #00574d88; font-size: .8rem; animation: bob 7s ease-in-out infinite; }
+.floatCard b { display: block; font-size: .86rem; }
+.floatCard span { color: #5d7774; }
+.floatCard .av { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(140deg, var(--sea), var(--emerald)); color: #fff; font-family: var(--serif); font-style: italic; font-size: 1.3rem; }
+.floatCard.f1 { left: -46px; top: 64px; }
+.floatCard.f2 { right: -28px; bottom: 76px; animation-delay: -3s; }
+.floatCard .ico2 { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #e7fbf3; color: #128c7e; }
+.floatCard .ico2 svg { width: 20px; height: 20px; }
+@keyframes bob { 50% { transform: translateY(-10px); } }
+
+/* ═══════════ Ribbon ═══════════ */
+.ribbon { background: var(--emerald); color: #c8f1e4; overflow: hidden; border-block: 1px solid #ffffff14; }
+.ribbon .track { display: flex; gap: 42px; width: max-content; padding: 16px 0; animation: marquee 40s linear infinite; font-family: var(--serif); font-style: italic; font-size: 1.35rem; }
+.ribbon .track span { display: inline-flex; align-items: center; gap: 42px; white-space: nowrap; }
+.ribbon .track span::after { content: '✦'; font-style: normal; font-size: .8rem; color: var(--mint); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ═══════════ How booking works ═══════════ */
+.how { background: #fff; }
+.howGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 44px; position: relative; }
+.howGrid::before { content: ''; position: absolute; top: 38px; left: 12%; right: 12%; height: 2px; background: repeating-linear-gradient(90deg, var(--mint) 0 10px, transparent 10px 20px); opacity: .6; }
+.howCard { position: relative; text-align: center; padding: 0 18px; }
+.howCard .num { position: relative; z-index: 1; width: 76px; height: 76px; margin: 0 auto 20px; border-radius: 24px; display: grid; place-items: center; background: linear-gradient(145deg, #fff, var(--tint)); border: 1px solid #0b625520; box-shadow: 0 18px 34px -20px #00574d90; color: var(--sea); }
+.howCard .num svg { width: 32px; height: 32px; }
+.howCard .num em { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-style: normal; font-weight: 800; font-size: .8rem; display: grid; place-items: center; }
+.howCard h3 { font-size: 1.2rem; letter-spacing: -.03em; }
+.howCard p { color: var(--body); line-height: 1.6; font-size: .95rem; margin-top: 8px; }
+
+/* ═══════════ Services bento ═══════════ */
+.services { background: var(--grain), linear-gradient(180deg, #f3fbf8, #e7f6f0); }
+.shead { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
+.bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; }
+.svc { --mx: 50%; --my: 50%; position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 26px; padding: 22px; min-height: 300px; background: #fff; border: 1px solid #0b625516; box-shadow: 0 24px 50px -36px #00574d88; transition: transform .5s var(--spring), box-shadow .5s; transform-style: preserve-3d; }
+.svc::before { content: ''; position: absolute; inset: 0; background: radial-gradient(380px circle at var(--mx) var(--my), #52c3a52e, transparent 45%); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.svc:hover::before { opacity: 1; }
+.svc:hover { box-shadow: 0 34px 60px -34px #00574dbb; }
+.svc.wide { grid-column: span 2; }
+.svc.dark { background: radial-gradient(circle at 90% 0%, #0f8a7c, #0000 55%), linear-gradient(150deg, var(--emerald), var(--night)); color: #fff; border: 0; }
+.svc.dark p { color: #bfe5da; }
+.svc .art { height: 120px; margin: -4px -4px 14px; border-radius: 18px; background: linear-gradient(150deg, var(--mist), #d4f2e8); display: grid; place-items: center; overflow: hidden; position: relative; }
+.svc.dark .art { background: #ffffff10; }
+.svc .art svg { width: 100%; height: 100%; }
+.svc .no { position: absolute; top: 18px; right: 20px; font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: #00786c66; z-index: 1; }
+.svc.dark .no { color: #8af0d288; }
+.svc h3 { font-size: 1.18rem; letter-spacing: -.03em; line-height: 1.2; }
+.svc p { color: var(--body); font-size: .9rem; line-height: 1.6; margin-top: 8px; flex: 1; }
+.svc .acts { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid #0b625514; }
+.svc.dark .acts { border-color: #ffffff1c; }
+.svc .acts a { font-weight: 750; font-size: .86rem; display: inline-flex; align-items: center; gap: 6px; }
+.svc .acts a.bk { color: var(--sea); }
+.svc.dark .acts a.bk { color: var(--glow); }
+.svc .acts svg { width: 16px; height: 16px; transition: transform .3s var(--ease); }
+.svc:hover .acts a.bk svg { transform: translateX(4px); }
+.svc.pending { padding-bottom: 56px; background: repeating-linear-gradient(-45deg, #fff, #fff 12px, #fbf6ea 12px, #fbf6ea 24px); border: 1.5px dashed #e0b25d; }
+.svc.pending .art { background: #fff8e8; }
+/* service art motion */
+.svc .art .m { transform-box: fill-box; transform-origin: center; }
+.svc:hover .art .swing { animation: swing 1.2s var(--ease) infinite alternate; }
+@keyframes swing { from { rotate: 0deg; } to { rotate: -28deg; } }
+.art .pulse { animation: pulseR 2.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulseR { from { opacity: .7; scale: .6; } to { opacity: 0; scale: 1.8; } }
+.art .ecg { stroke-dasharray: 300; stroke-dashoffset: 300; animation: ecg 3s linear infinite; }
+@keyframes ecg { 60%, 100% { stroke-dashoffset: 0; } }
+
+/* ═══════════ Doctor ═══════════ */
+.doc { background: #fff; overflow: hidden; }
+.docGrid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(30px, 6vw, 90px); align-items: center; }
+.portrait { position: relative; aspect-ratio: 4/5; border-radius: 40px 40px 140px 40px; overflow: hidden; background: radial-gradient(circle at 30% 20%, #ffffff, #0000 40%), linear-gradient(160deg, #bfeee0, #6dcdb5 55%, #00786c); box-shadow: 0 50px 90px -50px #00574dcc; }
+.portrait .sil { position: absolute; inset: auto 0 0 0; height: 82%; opacity: .5; }
+.portrait .ring { position: absolute; inset: 7%; border: 1.5px solid #ffffff70; border-radius: inherit; animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe { 50% { inset: 4%; opacity: .4; } }
+.portraitWrap { position: relative; }
+.portraitWrap .floatCard.q { right: -30px; top: 50px; }
+.portraitWrap .floatCard.q2 { left: -24px; bottom: 60px; animation-delay: -2.5s; }
+.creds { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+.cred { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--mist); font-weight: 700; font-size: .88rem; border: 1px solid #0b625514; }
+.cred svg { width: 17px; height: 17px; color: var(--sea); }
+.cred.ph2 { background: #fff8e8; border: 1px dashed #e0b25d; color: #7a4b00; }
+blockquote { position: relative; font-family: var(--serif); font-style: italic; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.3; letter-spacing: -.01em; padding-left: 26px; border-left: 3px solid var(--mint); margin: 26px 0 30px; color: var(--ink); }
+
+/* ═══════════ Gallery ═══════════ */
+.gallery { background: var(--grain), linear-gradient(180deg, #fff, #eef9f5); }
+.gGrid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 190px; gap: 16px; margin-top: 40px; }
+.gItem { border-radius: 24px; overflow: hidden; position: relative; background: linear-gradient(135deg, #dff4ec, #b7e6d7 50%, #8fd6c1); }
+.gItem::before { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #ffffff66 50%, transparent 65%); animation: shimmer 3.2s infinite; translate: -100% 0; }
+@keyframes shimmer { to { translate: 100% 0; } }
+.gItem svg { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; color: #ffffffcc; }
+.gItem.tall { grid-row: span 2; }
+.gItem.wide { grid-column: span 2; }
+
+/* ═══════════ Reviews ═══════════ */
+.reviews { background: radial-gradient(ellipse at 100% 0%, #0f7a6d 0%, #0000 50%), var(--grain), linear-gradient(160deg, var(--emerald), var(--night)); color: #fff; overflow: hidden; }
+.reviews .kicker { color: var(--glow); }
+.reviews .lead { color: #c2e6dc; }
+.gHead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: space-between; }
+.gBadge { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 20px; background: #ffffff12; border: 1px solid #ffffff22; backdrop-filter: blur(8px); }
+.gBadge .g { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center; }
+.gBadge b { font-size: 1rem; display: block; }
+.gBadge span { font-size: .8rem; color: #a9d6ca; }
+.rGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 40px; }
+.rCard { border-radius: 24px; padding: 24px; background: #ffffff0f; border: 1px solid #ffffff1f; backdrop-filter: blur(10px); transition: transform .4s var(--spring), background .4s; }
+.rCard:hover { transform: translateY(-6px); background: #ffffff16; }
+.stars { display: flex; gap: 3px; color: #ffffff33; }
+.stars svg { width: 18px; height: 18px; }
+.sk { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #ffffff1c, #ffffff38, #ffffff1c); background-size: 200% 100%; animation: sk 2s linear infinite; margin-top: 12px; }
+@keyframes sk { to { background-position: -200% 0; } }
+.who { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+.who i { width: 36px; height: 36px; border-radius: 50%; background: #ffffff22; }
+.rNote { margin-top: 16px; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+
+/* ═══════════ Visit / map ═══════════ */
+.visit { background: #fff; }
+.vGrid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 40px; align-items: stretch; margin-top: 10px; }
+.vList { display: grid; gap: 12px; margin-top: 26px; }
+.vItem { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 20px; border: 1px solid #0b625518; background: #fff; transition: border-color .3s, transform .3s var(--spring), box-shadow .3s; }
+a.vItem:hover { border-color: var(--sea); transform: translateX(4px); box-shadow: 0 14px 30px -24px #00574d; }
+.vItem .ic { flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; background: linear-gradient(140deg, var(--tint), #c3eee0); color: var(--sea); }
+.vItem .ic svg { width: 22px; height: 22px; }
+.vItem b { display: block; font-size: 1rem; letter-spacing: -.01em; }
+.vItem span { font-size: .85rem; color: var(--body); }
+.hoursBar { margin-top: 10px; height: 10px; border-radius: 6px; background: #e3f1ec; position: relative; overflow: hidden; }
+.hoursBar i { position: absolute; top: 0; bottom: 0; left: calc(8/24*100%); width: calc(14/24*100%); background: linear-gradient(90deg, var(--mint), var(--sea)); border-radius: 6px; }
+.hoursBar u { position: absolute; top: -3px; bottom: -3px; width: 3px; background: var(--ink); border-radius: 2px; text-decoration: none; }
+.hoursScale { display: flex; justify-content: space-between; font-size: .68rem; color: #6d8784; margin-top: 4px; font-weight: 600; }
+.mapCard.ph::after { top: 14px; bottom: auto; }
+.mapCard { position: relative; border-radius: 32px; overflow: hidden; min-height: 460px; background: #e9f5f0; box-shadow: 0 40px 80px -50px #00574dcc; }
+.mapCard svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapPin { position: absolute; left: 50%; top: 46%; translate: -50% -100%; display: grid; justify-items: center; }
+.mapPin .p { width: 62px; height: 62px; border-radius: 50% 50% 50% 6px; rotate: -45deg; background: linear-gradient(140deg, var(--sea), var(--emerald)); display: grid; place-items: center; box-shadow: 0 16px 30px -10px #00574d; animation: drop 1s var(--spring) both; }
+.mapPin .p svg { rotate: 45deg; width: 26px; height: 26px; color: #fff; }
+.mapPin .r { position: absolute; bottom: -10px; width: 60px; height: 18px; border-radius: 50%; border: 2px solid var(--sea); animation: pulseR 2.4s ease-out infinite; }
+@keyframes drop { from { translate: 0 -40px; opacity: 0; } }
+.mapInfo { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; border-radius: 22px; background: #ffffffeb; backdrop-filter: blur(10px); box-shadow: 0 16px 40px -24px #00574d; flex-wrap: wrap; }
+.mapInfo b { display: block; }
+.mapInfo span { font-size: .85rem; color: var(--body); }
+
+/* ═══════════ FAQ ═══════════ */
+.faq { background: var(--grain), linear-gradient(180deg, #f2fbf7, #fff); }
+.faqGrid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 50px; }
+details { border-radius: 20px; background: #fff; border: 1px solid #0b625518; margin-bottom: 12px; transition: box-shadow .3s; }
+details[open] { box-shadow: 0 20px 40px -30px #00574d; }
+summary { list-style: none; cursor: pointer; padding: 20px 22px; font-weight: 750; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--mist); color: var(--sea); font-size: 1.2rem; transition: rotate .3s var(--ease), background .3s; }
+details[open] summary::after { rotate: 45deg; background: var(--sea); color: #fff; }
+details p { padding: 0 22px 20px; color: var(--body); line-height: 1.65; }
+
+/* ═══════════ CTA ═══════════ */
+.cta { padding: 0 0 clamp(70px, 9vw, 120px); background: #fff; }
+.ctaBox { position: relative; overflow: hidden; isolation: isolate; border-radius: 40px; padding: clamp(40px, 6vw, 80px); color: #fff; background: radial-gradient(circle at 85% 20%, #19a08f, #0000 45%), radial-gradient(circle at 10% 110%, #0d6d62, #0000 50%), var(--grain), linear-gradient(150deg, var(--emerald), var(--night)); display: grid; grid-template-columns: 1.3fr .7fr; gap: 30px; align-items: center; }
+.ctaBox::after { content: ''; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; border: 1px solid #ffffff1f; box-shadow: 0 0 0 60px #ffffff06, 0 0 0 120px #ffffff04; z-index: -1; animation: breathe2 8s ease-in-out infinite; }
+@keyframes breathe2 { 50% { scale: 1.08; } }
+.ctaBox h2 { font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; line-height: 1.02; }
+.ctaBox h2 em.s { color: var(--glow); }
+.ctaBox p { color: #c2e6dc; margin-top: 14px; line-height: 1.6; }
+.ctaBtns { display: grid; gap: 10px; }
+
+/* ═══════════ Footer ═══════════ */
+footer { background: var(--night); color: #b9ddd3; padding: 60px 0 110px; font-size: .9rem; }
+.fGrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 30px; }
+footer h4 { color: #fff; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
+footer li { list-style: none; margin-bottom: 9px; }
+footer ul { padding: 0; }
+footer .logo b { color: var(--glow); }
+footer .logo small { color: #fff; }
+.fBottom { border-top: 1px solid #ffffff1a; margin-top: 40px; padding-top: 20px; display: flex; justify-content: space-between; font-size: .8rem; flex-wrap: wrap; gap: 10px; }
+
+/* Mobile action bar */
+.mbar { display: none; }
+
+/* Reveal */
+.rv { opacity: 0; transform: translateY(30px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.rv.shown { opacity: 1; transform: none; }
+.rv.d1 { transition-delay: .08s; } .rv.d2 { transition-delay: .16s; } .rv.d3 { transition-delay: .24s; }
+
+/* ═══════════ Responsive ═══════════ */
+@media (max-width: 1100px) {
+  nav.main { display: none; }
+  .hcall { margin-left: auto; }
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .floatCard.f1 { left: -14px; }
+  .floatCard.f2 { right: -10px; }
+}
+@media (max-width: 920px) {
+  .heroGrid, .docGrid, .vGrid, .faqGrid, .ctaBox { grid-template-columns: 1fr; }
+  .rGrid { grid-template-columns: 1fr; }
+  .gGrid { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; }
+  .fGrid { grid-template-columns: 1fr 1fr; }
+  .portraitWrap { max-width: 440px; }
+}
+@media (max-width: 680px) {
+  .topbar .addr { display: none; }
+  .topbar .wrap { justify-content: center; }
+  header.site .wrap { height: 66px; }
+  .hcall span { display: none; }
+  .hcall { width: 44px; height: 44px; justify-content: center; border-radius: 50%; background: var(--mist); }
+  header.site .btn { display: none; }
+  .hero { padding: 26px 0 60px; }
+  .hero h1 { font-size: clamp(2.35rem, 10.5vw, 3.2rem); margin: 16px 0; }
+  .hero .lead { font-size: 1rem; }
+  .quick { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .quick .btn { flex-direction: column; gap: 4px; min-height: 70px; padding: 8px 4px; font-size: .78rem; border-radius: 18px; white-space: normal; text-align: center; }
+  .facts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .fact { padding: 11px 12px; align-items: center; }
+  .book { padding: 20px; border-radius: 26px; }
+  .floatCard { display: none; }
+  .slots { grid-template-columns: repeat(4, 1fr); }
+  .slots .chip { font-size: .76rem; }
+  .heroText { display: contents; }
+  .heroGrid { gap: 0; }
+  .heroGrid > .pill { justify-self: start; }
+  .quick { order: 1; }
+  .bookWrap { order: 2; margin-top: 22px; }
+  .facts { order: 3; margin-top: 18px; }
+  .badgeNow { white-space: nowrap; }
+  .row2 { grid-template-columns: 1fr; }
+  .howGrid { grid-template-columns: 1fr; gap: 34px; }
+  .howGrid::before { display: none; }
+  .bento { grid-template-columns: 1fr; }
+  .svc.wide { grid-column: auto; }
+  .svc { min-height: 0; }
+  .gGrid { grid-auto-rows: 120px; gap: 10px; }
+  .mapCard { min-height: 380px; }
+  .fGrid { grid-template-columns: 1fr; }
+  .portraitWrap .floatCard { display: none; }
+  .mbar { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 8px; border-radius: 22px; background: #ffffffe6; backdrop-filter: blur(16px); box-shadow: 0 18px 40px -16px #00574d99; border: 1px solid #fff; }
+  .mbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; border-radius: 16px; font-size: .74rem; font-weight: 750; background: var(--mist); color: var(--ink); }
+  .mbar a svg { width: 20px; height: 20px; }
+  .mbar a.p { flex-direction: row; gap: 8px; font-size: .92rem; color: #fff; background: linear-gradient(135deg, #00897b, var(--emerald)); }
+  .mbar a.w svg { color: #128c7e; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rv { opacity: 1; transform: none; }
+  .hero h1 em.s svg path { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="conceptTag">DESIGN CONCEPT · amber labels = waiting for the clinic's real content</div>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2-.3-.2-.5-.3z"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+    <symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a2 2 0 0 1 4 0v5M13 10a2 2 0 0 1 4 0v1M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L9 15"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/></symbol>
+    <symbol id="logo" viewBox="0 0 54 54"><g transform="translate(4 4) scale(.85)"><circle cx="29" cy="8" r="6" fill="#00786c"/><path fill="#00786c" d="M1 13Q19 13 27 24Q39 13 53 12C33 25 29 36 22 53Q23 25 1 13Z"/><path fill="#52c3a5" d="M2 23Q21 27 19 47Q14 33 2 23M30 48Q32 28 52 22Q39 33 30 48"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="wrap">
+    <span><i class="openDot" id="openDot"></i><b id="openText">Open today · 8:00 AM – 10:00 PM</b></span>
+    <span class="addr"><svg><use href="#i-pin"/></svg>66, 1st Main Road, Sai Sree Layout, Parappana Agrahara</span>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#"><svg><use href="#logo"/></svg><div><b>Regain</b><small>Physiotherapy &amp; Rehab</small></div></a>
+    <nav class="main"><a href="#services">Treatments</a><a href="#doctor">Dr. Anandharaj</a><a href="#clinic">Clinic</a><a href="#reviews">Reviews</a><a href="#visit">Location</a></nav>
+    <a class="hcall" href="tel:+919789601588" aria-label="Call the clinic"><svg><use href="#i-phone"/></svg><span>+91 97896 01588</span></a>
+    <a class="btn primary" href="#book"><svg><use href="#i-cal"/></svg>Book Appointment</a>
+  </div>
+  <i class="progress" id="progress"></i>
+</header>
+
+<!-- ═══════════ HERO: booking first ═══════════ -->
+<section class="hero" id="top">
+  <i class="aurora a1"></i><i class="aurora a2"></i><i class="dots"></i>
+  <svg class="flowsvg" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#52c3a5" stop-opacity="0"/><stop offset=".5" stop-color="#00786c"/><stop offset="1" stop-color="#52c3a5" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 380C240 300 420 460 720 360S1200 220 1440 300"/>
+    <path d="M0 410C260 330 460 480 740 390S1220 250 1440 330"/>
+    <path d="M0 440C280 360 500 500 760 420S1240 280 1440 360"/>
+  </svg>
+  <div class="wrap heroGrid">
+    <div class="heroText">
+      <span class="pill"><i><svg><use href="#i-pin"/></svg></i>Physiotherapy clinic in Parappana Agrahara</span>
+      <h1>
+        <span class="line"><span>Expert Physiotherapy</span></span>
+        <span class="line"><span>in <em class="s">Parappana Agrahara,<svg viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M3 14C80 4 200 2 297 10"/></svg></em></span></span>
+        <span class="line"><span>Bangalore</span></span>
+      </h1>
+      <p class="lead">Personalised physiotherapy and rehabilitation care to help you manage pain, improve mobility and support your recovery. Consult Dr. Anandharaj at Regain Physiotherapy &amp; Rehab.</p>
+      <div class="quick">
+        <a class="btn glass" href="tel:+919789601588"><svg><use href="#i-phone"/></svg>Call Clinic</a>
+        <a class="btn glass" href="https://wa.me/919789601588" target="_blank" rel="noopener"><svg style="color:#128c7e"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn glass" href="https://www.google.com/maps/dir/?api=1&destination=Regain%20Physiotherapy%20%26%20Rehab%2C%2066%2C%201st%20Main%20Road%2C%20Sai%20Sree%20Layout%2C%20Parappana%20Agrahara%2C%20Bengaluru%20560100" target="_blank" rel="noopener"><svg><use href="#i-nav"/></svg>Directions</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="ic"><svg><use href="#i-award"/></svg></span><div><b>Dr. Anandharaj, BPT</b><span>Your physiotherapist</span></div></div>
+        <div class="fact"><span class="ic"><svg><use href="#i-clock"/></svg></span><div><b>8 AM – 10 PM</b><span>Early &amp; late visits</span></div></div>
+        <div class="fact"><span class="ic"><svg><use href="#i-pin"/></svg></span><div><b>Sai Sree Layout</b><span>1st Main Road, 560100</span></div></div>
+      </div>
+    </div>
+
+    <!-- Booking card -->
+    <div class="bookWrap" id="book">
+      <form class="book" id="bookForm" novalidate>
+        <div class="bhead">
+          <div><h2>Book your visit</h2><p class="sub">Takes under a minute · no sign-up</p></div>
+          <span class="badgeNow" id="badgeNow"><i class="openDot"></i>Open now</span>
+        </div>
+
+        <div class="step">
+          <div class="lbl">1 · What do you need help with?</div>
+          <div class="chips" id="svcChips"></div>
+        </div>
+
+        <div class="step">
+          <div class="lbl">2 · Pick a day <i id="monthLbl"></i></div>
+          <div class="chips" id="dateChips"></div>
+        </div>
+
+        <div class="step">
+          <div class="lbl">3 · Pick a time <i>8 AM – 10 PM</i></div>
+          <div class="tabs" role="tablist" id="tabs">
+            <button type="button" role="tab" aria-selected="true" data-p="m">Morning</button>
+            <button type="button" role="tab" aria-selected="false" data-p="a">Afternoon</button>
+            <button type="button" role="tab" aria-selected="false" data-p="e">Evening</button>
+          </div>
+          <div class="slots" id="slots"></div>
+        </div>
+
+        <div class="step row2">
+          <input class="in" id="nm" placeholder="Patient name" autocomplete="name">
+          <input class="in" id="ph" placeholder="Mobile number" inputmode="tel" autocomplete="tel-national">
+        </div>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn wa xl block" type="submit"><svg><use href="#i-wa"/></svg>Book on WhatsApp</button>
+        <p class="trustline"><svg><use href="#i-shield"/></svg>Your request opens in WhatsApp. Nothing is stored on this site.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="ribbon" aria-hidden="true"><div class="track" id="ribbon"></div></div>
+
+<!-- ═══════════ How it works ═══════════ -->
+<section class="how pad">
+  <div class="wrap" style="text-align:center">
+    <span class="kicker rv">Booking made simple</span>
+    <h2 class="big rv d1">From search to <em class="s">session</em> in three steps</h2>
+    <div class="howGrid">
+      <div class="howCard rv"><div class="num"><svg><use href="#i-touch"/></svg><em>1</em></div><h3>Choose a time</h3><p>Pick a treatment, a day and a time between 8 AM and 10 PM.</p></div>
+      <div class="howCard rv d1"><div class="num"><svg><use href="#i-wa"/></svg><em>2</em></div><h3>Send on WhatsApp</h3><p>Your request opens in WhatsApp, already written. Just press send.</p></div>
+      <div class="howCard rv d2"><div class="num"><svg><use href="#i-check"/></svg><em>3</em></div><h3>The clinic confirms</h3><p>Regain replies to confirm your appointment. Then you just walk in.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Services (8) ═══════════ -->
+<section class="services pad" id="services">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="kicker rv">Treatments</span><h2 class="big rv d1">Physiotherapy <em class="s">services</em><br>in Parappana Agrahara</h2></div>
+      <p class="lead rv d2">Every plan starts with an assessment and is built around what you want to do again — walking, working, playing or simply reaching a high shelf.</p>
+    </div>
+    <div class="bento" id="bento"></div>
+  </div>
+</section>
+
+<!-- ═══════════ Doctor ═══════════ -->
+<section class="doc pad" id="doctor">
+  <div class="wrap docGrid">
+    <div class="portraitWrap rv">
+      <div class="portrait ph" data-ph="Dr. Anandharaj's real photo goes here">
+        <i class="ring"></i>
+        <svg class="sil" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="200" cy="140" r="70" fill="#fff"/><path d="M60 400c0-90 62-150 140-150s140 60 140 150z" fill="#fff"/></svg>
+      </div>
+      <div class="floatCard q"><span class="ico2" style="color:var(--sea);background:var(--tint)"><svg><use href="#i-award"/></svg></span><div><b>BPT</b><span>Bachelor of Physiotherapy</span></div></div>
+      <div class="floatCard q2"><span class="ico2" style="color:var(--sea);background:var(--tint)"><svg><use href="#i-heart"/></svg></span><div><b>One-to-one care</b><span>Plans built around you</span></div></div>
+    </div>
+    <div>
+      <span class="kicker rv">Your physiotherapist</span>
+      <h2 class="big rv d1">Meet <em class="s">Dr. Anandharaj</em></h2>
+      <div class="creds rv d2">
+        <span class="cred"><svg><use href="#i-award"/></svg>BPT — Bachelor of Physiotherapy</span>
+        <span class="cred"><svg><use href="#i-pin"/></svg>Parappana Agrahara, Bengaluru</span>
+        <span class="cred ph2">+ Experience / registration — from Dr. Anandharaj</span>
+      </div>
+      <p class="lead rv d2">Dr. Anandharaj is the physiotherapist at Regain Physiotherapy &amp; Rehab. At Regain, the conversation starts with what you want to do again — walking to work, playing a favourite sport or simply reaching a high shelf.</p>
+      <blockquote class="rv d3">Care is planned around your goals, your routine and a clear explanation of each step.</blockquote>
+      <div class="rv d3" style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="#book"><svg><use href="#i-cal"/></svg>Book with Dr. Anandharaj</a>
+        <a class="btn glass" href="#">Full profile <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Gallery ═══════════ -->
+<section class="gallery pad" id="clinic">
+  <div class="wrap">
+    <div class="shead">
+      <div><span class="kicker rv">Inside the clinic</span><h2 class="big rv d1">A calm space to <em class="s">recover</em></h2></div>
+      <p class="lead rv d2">Have a look around before your first visit.</p>
+    </div>
+    <div class="gGrid">
+      <div class="gItem tall ph rv" data-ph="Clinic exterior"><svg><use href="#i-img"/></svg></div>
+      <div class="gItem wide ph rv d1" data-ph="Treatment area"><svg><use href="#i-img"/></svg></div>
+      <div class="gItem ph rv d2" data-ph="Reception"><svg><use href="#i-img"/></svg></div>
+      <div class="gItem ph rv d1" data-ph="Equipment"><svg><use href="#i-img"/></svg></div>
+      <div class="gItem wide ph rv d2" data-ph="Consultation room"><svg><use href="#i-img"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Reviews ═══════════ -->
+<section class="reviews pad" id="reviews">
+  <div class="wrap">
+    <div class="gHead">
+      <div><span class="kicker rv">Patient reviews</span><h2 class="big rv d1">What patients say<br><em class="s">on Google</em></h2></div>
+      <div class="gBadge rv d2">
+        <span class="g"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></span>
+        <div><b>Google rating</b><span>Real score from the clinic's Google profile</span></div>
+      </div>
+    </div>
+    <div class="rGrid">
+      <div class="rCard rv"><div class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div><i class="sk" style="width:95%"></i><i class="sk" style="width:88%"></i><i class="sk" style="width:60%"></i><div class="who"><i></i><div><i class="sk" style="width:90px;margin:0"></i></div></div><p class="rNote">Genuine Google review</p></div>
+      <div class="rCard rv d1"><div class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div><i class="sk" style="width:92%"></i><i class="sk" style="width:76%"></i><i class="sk" style="width:84%"></i><div class="who"><i></i><div><i class="sk" style="width:110px;margin:0"></i></div></div><p class="rNote">Genuine Google review</p></div>
+      <div class="rCard rv d2"><div class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div><i class="sk" style="width:90%"></i><i class="sk" style="width:94%"></i><i class="sk" style="width:50%"></i><div class="who"><i></i><div><i class="sk" style="width:80px;margin:0"></i></div></div><p class="rNote">Genuine Google review</p></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:30px" class="rv">
+      <a class="btn light" href="#"><svg><use href="#i-star"/></svg>Read all reviews on Google</a>
+      <a class="btn ghost" href="#"><svg><use href="#i-chat"/></svg>Leave a review</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Visit ═══════════ -->
+<section class="visit pad" id="visit">
+  <div class="wrap">
+    <span class="kicker rv">Visit the clinic</span>
+    <h2 class="big rv d1">Find us in <em class="s">Parappana Agrahara</em></h2>
+    <div class="vGrid">
+      <div class="vList">
+        <a class="vItem rv" href="#"><span class="ic"><svg><use href="#i-pin"/></svg></span><div><b>66, 1st Main Road, Sai Sree Layout</b><span>Parappana Agrahara, Bengaluru, Karnataka – 560100</span></div></a>
+        <a class="vItem rv d1" href="tel:+919789601588"><span class="ic"><svg><use href="#i-phone"/></svg></span><div><b>+91 97896 01588</b><span>Tap to call the clinic</span></div></a>
+        <a class="vItem rv d2" href="https://wa.me/919789601588" target="_blank" rel="noopener"><span class="ic" style="color:#128c7e"><svg><use href="#i-wa"/></svg></span><div><b>WhatsApp the clinic</b><span>Quick questions welcome</span></div></a>
+        <div class="vItem rv d3" style="display:block"><div style="display:flex;gap:16px;align-items:center"><span class="ic"><svg><use href="#i-clock"/></svg></span><div><b>8:00 AM – 10:00 PM</b><span id="hoursNote">Clinic timings</span></div></div>
+          <div class="hoursBar"><i></i><u id="nowMark"></u></div><div class="hoursScale"><span>12 AM</span><span>8 AM</span><span>12 PM</span><span>6 PM</span><span>10 PM</span></div></div>
+      </div>
+      <div class="mapCard ph rv d1" data-ph="Live Google Map loads here (tap to load)">
+        <svg class="map" viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="700" height="460" fill="#e8f4ef"/>
+          <g fill="#d6ece4"><rect x="40" y="40" width="150" height="110" rx="14"/><rect x="230" y="30" width="200" height="90" rx="14"/><rect x="470" y="50" width="190" height="130" rx="14"/><rect x="30" y="210" width="170" height="150" rx="14"/><rect x="480" y="240" width="180" height="170" rx="14"/><rect x="240" y="300" width="190" height="120" rx="14"/></g>
+          <g fill="#c7ebdc"><circle cx="370" cy="200" r="34"/><rect x="250" y="150" width="70" height="60" rx="12"/></g>
+          <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M0 185H700" stroke-width="18"/><path d="M215 0V460" stroke-width="14"/><path d="M455 0V460" stroke-width="14"/><path d="M0 270C200 260 300 290 700 230" stroke-width="10"/></g>
+          <path d="M120 460C180 360 260 300 350 212" stroke="#00786c" stroke-width="4" stroke-dasharray="10 9" fill="none"><animate attributeName="stroke-dashoffset" from="190" to="0" dur="3s" repeatCount="indefinite"/></path>
+        </svg>
+        <div class="mapPin"><i class="r"></i><span class="p"><svg><use href="#i-pin"/></svg></span></div>
+        <div class="mapInfo"><div><b>Regain Physiotherapy &amp; Rehab</b><span>1st Main Road, Sai Sree Layout</span></div><a class="btn primary" href="#"><svg><use href="#i-nav"/></svg>Get Directions</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FAQ ═══════════ -->
+<section class="faq pad">
+  <div class="wrap faqGrid">
+    <div><span class="kicker rv">FAQs</span><h2 class="big rv d1">Before your <em class="s">visit</em></h2><p class="lead rv d2">Can't find your answer? Call the clinic on <a href="tel:+919789601588" style="color:var(--sea);font-weight:750">+91 97896 01588</a>.</p></div>
+    <div class="rv d1">
+      <details open><summary>How do I book an appointment?</summary><p>Choose a treatment, day and time in the booking card. WhatsApp opens with your request ready to send to the clinic. You can also call +91 97896 01588.</p></details>
+      <details><summary>Is my appointment confirmed when I send the request?</summary><p>Your appointment is confirmed once the clinic replies to you on WhatsApp.</p></details>
+      <details><summary>What are the clinic timings?</summary><p>8:00 AM – 10:00 PM, so visits can fit around work and family.</p></details>
+      <details><summary>Who will I see at Regain?</summary><p>You'll see Dr. Anandharaj, BPT, the physiotherapist at Regain Physiotherapy &amp; Rehab.</p></details>
+      <details><summary>What should I bring to my first visit?</summary><p>Any reports or referral notes you already have, and comfortable clothing that lets you move freely.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="cta">
+  <div class="wrap">
+    <div class="ctaBox rv">
+      <div><h2>Ready to move <em class="s">better</em>?</h2><p>Book a physiotherapy visit at Regain, Parappana Agrahara. Open 8:00 AM – 10:00 PM.</p></div>
+      <div class="ctaBtns"><a class="btn light xl" href="#book"><svg><use href="#i-cal"/></svg>Book an Appointment</a><a class="btn ghost" href="tel:+919789601588"><svg><use href="#i-phone"/></svg>Call +91 97896 01588</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fGrid">
+      <div><a class="logo" href="#"><svg style="background:#fff;border-radius:12px"><use href="#logo"/></svg><div><b>Regain</b><small>Physiotherapy &amp; Rehab</small></div></a><p style="margin-top:16px;line-height:1.6">Personalised physiotherapy and rehabilitation in Parappana Agrahara, Bangalore. Consult Dr. Anandharaj, BPT.</p></div>
+      <div><h4>Treatments</h4><ul id="fSvc"></ul></div>
+      <div><h4>Clinic</h4><ul><li>About Regain</li><li>Dr. Anandharaj</li><li>Your first visit</li><li>FAQs</li><li>Privacy policy</li></ul></div>
+      <div><h4>Visit us</h4><ul><li>66, 1st Main Road, Sai Sree Layout, Parappana Agrahara, Bengaluru – 560100</li><li>+91 97896 01588</li><li>8:00 AM – 10:00 PM</li></ul></div>
+    </div>
+    <div class="fBottom"><span>© 2026 Regain Physiotherapy &amp; Rehab</span><span>Website by Infinity Web &amp; Apps</span></div>
+  </div>
+</footer>
+
+<nav class="mbar" aria-label="Quick actions">
+  <a class="p" href="#book"><svg><use href="#i-cal"/></svg>Book Visit</a>
+  <a href="tel:+919789601588"><svg><use href="#i-phone"/></svg>Call</a>
+  <a class="w" href="https://wa.me/919789601588" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+(() => {
+  const WA = '919789601588'
+  const services = [
+    { n: 'Back & neck pain', s: 'back', d: 'Long desk sessions or turning to look behind you can make stiffness more noticeable. Explore how a physiotherapist can assess the movements that feel restricted.', art: 'spine', wide: true },
+    { n: 'Sports rehabilitation', s: 'sports', d: 'Running and changing direction put different demands on your body. Sports rehab looks at the movements your game requires.', art: 'run', dark: true },
+    { n: 'Shoulder & joint care', s: 'joint', d: 'Reaching overhead or carrying groceries can reveal a change in joint movement. An assessment explores range and strength.', art: 'shoulder' },
+    { n: 'Post-surgery rehab', s: 'post', d: 'After surgery, rehabilitation planning takes your surgeon’s instructions and your daily routine into account.', art: 'knee' },
+    { n: 'Strength training', s: 'exercise', d: 'Focus on everyday goals like rising from a chair or lifting a bag, with technique suited to your starting point.', art: 'weights' },
+    { n: 'Mobility & balance', s: 'mobility', d: 'Walking outdoors, using stairs and getting out of a car all call for different kinds of movement.', art: 'stairs', wide: true },
+    { n: 'Service 7', d: 'Name and description to be confirmed by the clinic.', pending: true },
+    { n: 'Service 8', d: 'Name and description to be confirmed by the clinic.', pending: true },
+  ]
+  const art = {
+    spine: `<svg viewBox="0 0 240 120"><g class="pulse" style="transform-origin:120px 60px"><circle cx="120" cy="60" r="34" fill="none" stroke="#52c3a5" stroke-width="2"/></g>${[0,1,2,3,4,5].map(i=>`<rect class="m" x="${104+Math.sin(i*.8)*6}" y="${12+i*16}" width="32" height="11" rx="5.5" fill="${i%2?'#00786c':'#0a3735'}"><animate attributeName="x" values="${104+Math.sin(i*.8)*6};${104-Math.sin(i*.8)*6};${104+Math.sin(i*.8)*6}" dur="4s" repeatCount="indefinite"/></rect>`).join('')}<path class="ecg" d="M10 90h50l8-14 10 28 9-20 6 6h137" fill="none" stroke="#52c3a5" stroke-width="2.5"/></svg>`,
+    run: `<svg viewBox="0 0 240 120"><path d="M10 100C70 100 90 40 140 40S210 70 230 30" fill="none" stroke="#8af0d2" stroke-width="3" stroke-dasharray="6 8"><animate attributeName="stroke-dashoffset" from="140" to="0" dur="3s" repeatCount="indefinite"/></path><circle r="9" fill="#fff"><animateMotion dur="3s" repeatCount="indefinite" path="M10 100C70 100 90 40 140 40S210 70 230 30"/></circle><circle r="18" fill="none" stroke="#8af0d2" stroke-width="2" opacity=".5"><animateMotion dur="3s" repeatCount="indefinite" path="M10 100C70 100 90 40 140 40S210 70 230 30"/></circle></svg>`,
+    shoulder: `<svg viewBox="0 0 240 120"><circle cx="120" cy="40" r="13" fill="#fff" stroke="#00786c" stroke-width="5"/><path d="M120 40 80 30" stroke="#0a3735" stroke-width="11" stroke-linecap="round"/><g class="m swing" style="transform-origin:120px 40px"><path d="M120 40v62" stroke="#00786c" stroke-width="11" stroke-linecap="round"/></g><path d="M150 40a30 30 0 0 1-8 26" fill="none" stroke="#52c3a5" stroke-width="3" stroke-dasharray="4 5"/></svg>`,
+    knee: `<svg viewBox="0 0 240 120"><path d="M60 22l60 46" stroke="#0a3735" stroke-width="12" stroke-linecap="round"/><g class="m swing" style="transform-origin:120px 68px"><path d="M120 68l60-40" stroke="#00786c" stroke-width="12" stroke-linecap="round"/></g><circle cx="120" cy="68" r="11" fill="#fff" stroke="#52c3a5" stroke-width="4"/><circle cx="120" cy="68" r="26" fill="none" stroke="#52c3a5" stroke-width="2" stroke-dasharray="3 5"><animateTransform attributeName="transform" type="rotate" from="0 120 68" to="360 120 68" dur="12s" repeatCount="indefinite"/></circle></svg>`,
+    weights: `<svg viewBox="0 0 240 120"><g><animateTransform attributeName="transform" type="translate" values="0 10;0 -8;0 10" dur="2.6s" repeatCount="indefinite"/><rect x="70" y="52" width="100" height="8" rx="4" fill="#0a3735"/><rect x="58" y="36" width="14" height="40" rx="5" fill="#00786c"/><rect x="168" y="36" width="14" height="40" rx="5" fill="#00786c"/><rect x="46" y="42" width="12" height="28" rx="4" fill="#52c3a5"/><rect x="182" y="42" width="12" height="28" rx="4" fill="#52c3a5"/></g><path d="M40 104h160" stroke="#52c3a5" stroke-width="2" stroke-dasharray="4 6"/></svg>`,
+    stairs: `<svg viewBox="0 0 240 120"><path d="M20 106h40V84h40V62h40V40h40V18h40" fill="none" stroke="#0a3735" stroke-width="5" stroke-linejoin="round"/><circle r="8" fill="#00786c"><animateMotion dur="4s" repeatCount="indefinite" path="M40 96h20V74h40V52h40V30h40V8h20"/></circle><path d="M20 70L220 6" stroke="#52c3a5" stroke-width="2" stroke-dasharray="4 6"/></svg>`,
+    pending: `<svg viewBox="0 0 240 120"><circle cx="120" cy="60" r="26" fill="none" stroke="#e0b25d" stroke-width="2" stroke-dasharray="5 6"><animateTransform attributeName="transform" type="rotate" from="0 120 60" to="360 120 60" dur="14s" repeatCount="indefinite"/></circle><path d="M120 48v24M108 60h24" stroke="#e0b25d" stroke-width="4" stroke-linecap="round"/></svg>`,
+  }
+  // Services bento
+  const bento = document.getElementById('bento')
+  bento.innerHTML = services.map((s, i) => `
+    <article class="svc rv ${s.wide ? 'wide' : ''} ${s.dark ? 'dark' : ''} ${s.pending ? 'pending ph' : ''}" ${s.pending ? 'data-ph="Waiting for the clinic"' : ''} style="transition-delay:${(i % 4) * 60}ms">
+      <span class="no">0${i + 1}</span>
+      <div class="art">${art[s.pending ? 'pending' : s.art]}</div>
+      <h3>${s.n}</h3><p>${s.d}</p>
+      ${s.pending ? '' : `<div class="acts"><a href="#">Learn more</a><a class="bk" href="#book" data-svc="${s.n}">Book this <svg><use href="#i-arrow"/></svg></a></div>`}
+    </article>`).join('') + `
+    <article class="svc dark wide rv cta2">
+      <span class="kicker" style="color:var(--glow)">Not sure which one?</span>
+      <h3 style="font-size:1.7rem;margin-top:12px">Book a general <em class="s" style="color:var(--glow)">assessment</em></h3>
+      <p>Tell the clinic what's bothering you. Dr. Anandharaj will assess you and suggest the right plan.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn light" href="#book"><svg><use href="#i-cal"/></svg>Book an assessment</a><a class="btn ghost" href="tel:+919789601588"><svg><use href="#i-phone"/></svg>Call</a></div>
+    </article>`
+  document.getElementById('ribbon').innerHTML = [...Array(2)].map(() => services.filter(s => !s.pending).map(s => `<span>${s.n}</span>`).join('') + '<span>Open 8 AM – 10 PM</span>').join('')
+  document.getElementById('fSvc').innerHTML = services.filter(s => !s.pending).map(s => `<li>${s.n}</li>`).join('')
+
+  // Live IST clock: open/closed state and "now" marker on the hours bar
+  const ist = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); const g = t => +p.find(x => x.type === t).value; return { y: g('year'), mo: g('month'), d: g('day'), min: g('hour') * 60 + g('minute') } }
+  const now = ist(); const open = now.min >= 480 && now.min < 1320
+  document.getElementById('openDot').classList.toggle('closed', !open)
+  document.getElementById('openText').textContent = open ? 'Open now · until 10:00 PM' : 'Closed now · opens 8:00 AM'
+  const b = document.getElementById('badgeNow'); b.classList.toggle('closed', !open); b.lastChild.textContent = open ? 'Open now' : 'Opens 8 AM'
+  b.firstChild.classList.toggle('closed', !open)
+  document.getElementById('nowMark').style.left = `calc(${now.min / 1440 * 100}% - 1px)`
+  document.getElementById('hoursNote').textContent = open ? 'Open now — you can visit today' : 'Closed now — opens at 8:00 AM'
+
+  // Booking card state
+  const st = { svc: 'General physiotherapy', day: null, time: null, part: 'm' }
+  const svcChips = document.getElementById('svcChips')
+  ;['Not sure / general', ...services.filter(s => !s.pending).map(s => s.n)].forEach((n, i) => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = n; c.setAttribute('aria-pressed', i === 0)
+    c.onclick = () => { st.svc = n; [...svcChips.children].forEach(x => x.setAttribute('aria-pressed', x === c)) }
+    svcChips.append(c)
+  })
+  st.svc = 'Not sure / general'
+  const parts = { m: [480, 690], a: [720, 990], e: [1020, 1290] }
+  const label = m => { const h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` }
+  const days = [...Array(14)].map((_, i) => new Date(Date.UTC(now.y, now.mo - 1, now.d + i)))
+  const fmt = (d, o) => d.toLocaleDateString('en-IN', { timeZone: 'UTC', ...o })
+  const dateChips = document.getElementById('dateChips')
+  days.forEach((d, i) => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip dateChip'
+    c.innerHTML = `<small>${i === 0 ? 'Today' : i === 1 ? 'Tmrw' : fmt(d, { weekday: 'short' })}</small><b>${d.getUTCDate()}</b><small>${fmt(d, { month: 'short' })}</small>`
+    if (i === 0 && now.min >= 21 * 60) c.disabled = true
+    c.onclick = () => { st.day = i; st.time = null; [...dateChips.children].forEach(x => x.setAttribute('aria-pressed', x === c)); renderSlots() }
+    c.setAttribute('aria-pressed', 'false'); dateChips.append(c)
+  })
+  const first = [...dateChips.children].find(c => !c.disabled); first.click()
+  function renderSlots() {
+    const box = document.getElementById('slots'); box.innerHTML = ''
+    const [a, z] = parts[st.part]
+    for (let m = a; m <= z; m += 30) {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = label(m).replace(' ', ' ')
+      c.disabled = st.day === 0 && m < now.min + 30
+      c.setAttribute('aria-pressed', st.time === m)
+      c.onclick = () => { st.time = m; [...box.children].forEach(x => x.setAttribute('aria-pressed', x === c)) }
+      box.append(c)
+    }
+  }
+  document.getElementById('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; st.part = t.dataset.p; [...t.parentNode.children].forEach(x => x.setAttribute('aria-selected', x === t)); renderSlots() })
+  if (now.min >= 990) document.querySelector('[data-p=e]').click(); else if (now.min >= 690) document.querySelector('[data-p=a]').click(); else renderSlots()
+  document.addEventListener('click', e => { const a = e.target.closest('[data-svc]'); if (!a) return; const c = [...svcChips.children].find(x => x.textContent === a.dataset.svc); c && c.click() })
+
+  document.getElementById('bookForm').addEventListener('submit', e => {
+    e.preventDefault()
+    const name = document.getElementById('nm').value.trim(), phone = document.getElementById('ph').value.replace(/\D/g, '').slice(-10)
+    const err = document.getElementById('err')
+    if (st.time == null) return err.textContent = 'Please pick a time.'
+    if (name.length < 2) return (err.textContent = 'Please enter the patient’s name.', document.getElementById('nm').focus())
+    if (!/^[6-9]\d{9}$/.test(phone)) return (err.textContent = 'Please enter a valid 10-digit mobile number.', document.getElementById('ph').focus())
+    err.textContent = ''
+    const d = days[st.day]
+    const msg = `Hello Regain Physiotherapy & Rehab, I would like to book a physiotherapy appointment.\n\n*Name:* ${name}\n*Mobile:* +91 ${phone.slice(0,5)} ${phone.slice(5)}\n*Date:* ${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}\n*Time:* ${label(st.time)}\n*Service:* ${st.svc}\n\nPlease confirm if this time is available. Thank you.`
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank')
+  })
+
+  // Reveal, progress bar, card spotlight + tilt
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('shown'); io.unobserve(x.target) } }), { threshold: .12 })
+  document.querySelectorAll('.rv').forEach(el => io.observe(el))
+  const bar = document.getElementById('progress')
+  addEventListener('scroll', () => { bar.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})` }, { passive: true })
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll('.svc').forEach(c => {
+      c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%'); c.style.transform = `perspective(900px) rotateX(${(.5 - y) * 6}deg) rotateY(${(x - .5) * 6}deg) translateY(-4px)` })
+      c.addEventListener('pointerleave', () => { c.style.transform = '' })
+    })
+  }
+})()
+</script>
+</body>
+</html>
