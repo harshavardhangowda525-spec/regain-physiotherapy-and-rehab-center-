@@ -6,14 +6,14 @@ import type { Service } from '@/lib/services'
 import { track } from '@/lib/analytics'
 import { whatsappHref } from '@/lib/site'
 import { ServiceArt } from './ServiceArt'
-import { Activity, Arrow, Calendar, ChevronLeft, ChevronRight, Close, Plus, WhatsApp } from './Icons'
+import { Arrow, Calendar, ChevronLeft, ChevronRight, Close, Plus, WhatsApp } from './Icons'
 
 /**
- * Premium service cards. Selecting a card opens a lightweight, accessible <dialog>
+ * Treatment cards in a bento grid. Selecting a card opens a lightweight, accessible <dialog>
  * (native focus trapping, Esc to close, focus restored on close). Every card also links
  * to its dedicated, indexable service page — the modal is never the only route to content.
  */
-export function ServiceGrid({ services }: { services: Service[] }) {
+export function ServiceGrid({ services, cta }: { services: Service[]; cta?: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const [index, setIndex] = useState<number | null>(null)
@@ -54,27 +54,35 @@ export function ServiceGrid({ services }: { services: Service[] }) {
 
   return (
     <>
-      <div className="tileGrid">
-        {services.map((s, i) => (
-          <article className="tile" key={s.slug} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
-            <button className="tileHit" aria-haspopup="dialog" aria-label={`Quick view: ${s.name}`} onClick={(e) => open(i, e.currentTarget)} />
-            <span className="tileArt">
-              <ServiceArt art={s.art} />
-              <span className="disc"><Activity size={20} /></span>
-              <span className="tileNum" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
-            </span>
-            <h3 className="tileTitle">{s.name}</h3>
-            <span className="tileCopy">{s.summary}</span>
-            <span className="tileFoot">
-              <span className="readMore" aria-hidden>
-                Quick view <span className="plus"><Plus size={18} /></span>
+      <div className="bento">
+        {services.map((s, i) => {
+          // Bento rhythm: a wide card opens each row of four columns; the second card is dark.
+          const pos = i % 6
+          const cls = `svc${pos === 0 || pos === 5 ? ' wide' : ''}${pos === 1 ? ' dark' : ''}`
+          return (
+            <article className={cls} key={s.slug} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
+              <button className="tileHit" aria-haspopup="dialog" aria-label={`Quick view: ${s.name}`} onClick={(e) => open(i, e.currentTarget)} />
+              <span className="art"><ServiceArt art={s.art} /></span>
+              <span className="no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.name}</h3>
+              <p>{s.summary}</p>
+              <span className="acts">
+                <span className="qv" aria-hidden>
+                  <span className="plus"><Plus size={16} /></span> Quick view
+                </span>
+                <span style={{ display: 'flex', gap: 16 }}>
+                  <Link className="dt" href={`/treatments/${s.slug}`}>
+                    Details<span className="sr-only">: {s.name}</span>
+                  </Link>
+                  <Link className="bk" href={`/appointment?service=${s.slug}`} data-track="appointment_cta_click" data-loc="service_card" data-service={s.slug}>
+                    Book<span className="sr-only"> {s.name}</span> <Arrow size={16} />
+                  </Link>
+                </span>
               </span>
-              <Link className="tileLink" href={`/treatments/${s.slug}`}>
-                Full guide<span className="sr-only">: {s.name}</span>
-              </Link>
-            </span>
-          </article>
-        ))}
+            </article>
+          )
+        })}
+        {cta}
       </div>
 
       <dialog ref={dialog} className="guideModal" aria-labelledby="guide-title">
@@ -110,7 +118,7 @@ export function ServiceGrid({ services }: { services: Service[] }) {
                 <Link className="btn primary" href={`/appointment?service=${current.slug}`} data-track="appointment_cta_click" data-loc="service_modal" data-service={current.slug} onClick={close}>
                   <Calendar size={18} /> Book an Appointment
                 </Link>
-                <a className="btn secondary" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="service_modal" data-service={current.slug}>
+                <a className="btn glass" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="service_modal" data-service={current.slug}>
                   <WhatsApp size={18} /> WhatsApp
                 </a>
               </div>

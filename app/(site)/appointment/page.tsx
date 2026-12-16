@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { clinic, maps, whatsappHref } from '@/lib/site'
-import { AppointmentForm } from '@/components/AppointmentForm'
+import { BookingCard } from '@/components/BookingCard'
 import { PageBanner } from '@/components/Sections'
 import { Clock, MapPin, Navigation, Phone, WhatsApp } from '@/components/Icons'
 
 export const metadata: Metadata = {
   title: 'Book a Physiotherapy Appointment | Regain, Parappana Agrahara',
-  description: `Request a physiotherapy appointment with ${clinic.doctor.name} at ${clinic.name}, Parappana Agrahara, Bangalore. The clinic will contact you to confirm.`,
+  description: `Request a physiotherapy appointment with ${clinic.doctor.name} at ${clinic.name}, Parappana Agrahara, Bangalore. Choose a day and time and send it on WhatsApp — the clinic will reply to confirm.`,
   alternates: { canonical: '/appointment' },
   openGraph: { url: '/appointment', title: 'Book a Physiotherapy Appointment | Regain Physiotherapy & Rehab' },
 }
@@ -14,11 +14,13 @@ export const metadata: Metadata = {
 export default function AppointmentPage() {
   return (
     <>
-      <PageBanner kicker="Appointments" title={<>Book an <em>appointment</em></>} crumbs={[{ name: 'Book an appointment', path: '/appointment' }]} />
+      <PageBanner kicker="Appointments" title={<>Book an <em>appointment</em></>} lead="Pick a treatment, day and time. WhatsApp opens with your request ready to send — the clinic replies to confirm." crumbs={[{ name: 'Book an appointment', path: '/appointment' }]} />
       <section className="booking blockpad" style={{ paddingTop: 40 }}>
         <div className="wrap bookingGrid">
-          <AppointmentForm location="appointment_page" />
-          <div style={{ gridRow: 1 }}>
+          <div className="bookWrap" id="book">
+            <BookingCard location="appointment_page" />
+          </div>
+          <div className="bookingSide">
             <div className="kicker">{clinic.locality}</div>
             <h2 style={{ fontSize: 'clamp(1.8rem,2.6vw,2.4rem)' }}>Prefer to <em>talk?</em></h2>
             <p>Call or WhatsApp the clinic and we’ll help you find a suitable time.</p>

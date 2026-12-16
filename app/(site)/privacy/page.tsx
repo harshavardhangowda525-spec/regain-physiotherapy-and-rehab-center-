@@ -18,13 +18,13 @@ export default function PrivacyPage() {
           <p className="lead">This policy explains how {clinic.name} (“the clinic”) handles information submitted through this website. Last updated: December 2026.</p>
 
           <h3>Appointment requests</h3>
-          <p>The appointment form on this website does not store or send your details anywhere by itself. When you press “Continue on WhatsApp”, your browser opens WhatsApp with a message containing the details you typed (name, mobile number, preferred date and time, service and optional message). Nothing is sent until you press send in WhatsApp, and the message goes directly to the clinic’s WhatsApp number. Please do not include medical records or detailed health information in the message.</p>
+          <p>The booking card on this website does not store or send your details anywhere by itself. When you press “Book on WhatsApp”, your browser opens WhatsApp with a message containing the details you typed (name, mobile number, preferred date and time, service and optional message). Nothing is sent until you press send in WhatsApp, and the message goes directly to the clinic’s WhatsApp number. Please do not include medical records or detailed health information in the message.</p>
 
           <h3>Why the clinic uses it</h3>
           <p>Only to reply to you about your appointment and to arrange your visit. The clinic does not sell your information or use it for advertising.</p>
 
           <h3 id="analytics">Analytics and cookies</h3>
-          <p>If you choose “Accept” on the analytics banner, the website uses Google Analytics 4 to measure anonymous usage — for example, which pages are visited and whether the appointment form was used. Your name, phone number, message, appointment details and any health information are never sent to Google Analytics. If you decline, analytics is not loaded. You can change your choice at any time with “Cookie preferences” at the bottom of each page.</p>
+          <p>If you choose “Accept” on the analytics banner, the website uses Google Analytics 4 to measure anonymous usage — for example, which pages are visited and whether the booking card was used. Your name, phone number, message, appointment details and any health information are never sent to Google Analytics. If you decline, analytics is not loaded. You can change your choice at any time with “Cookie preferences” at the bottom of each page.</p>
 
           <h3>Maps, WhatsApp and phone</h3>
           <p>The map loads from Google only when you choose “Show map”. WhatsApp and phone links open those services on your device; messages sent through them are handled under their own privacy terms.</p>

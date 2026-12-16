@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 /**
  * Site-wide micro-interactions, in one tiny client island:
  *  - scroll reveal for [data-reveal] (IntersectionObserver, no scroll listeners)
- *  - pointer spotlight on .tile (CSS variables)
+ *  - pointer spotlight on .svc (treatment cards) (CSS variables)
  *  - magnetic primary buttons on hover-capable devices
  * Content is fully visible without JS; everything respects prefers-reduced-motion.
  */
@@ -51,7 +51,7 @@ export function Interactions() {
     let raf = 0
     const onMove = (e: PointerEvent) => {
       const t = e.target as Element
-      const tile = t.closest?.('.tile') as HTMLElement | null
+      const tile = t.closest?.('.svc') as HTMLElement | null
       const mag = t.closest?.('.magnetic') as HTMLElement | null
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {

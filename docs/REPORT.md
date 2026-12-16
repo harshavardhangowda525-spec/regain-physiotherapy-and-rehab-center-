@@ -1,6 +1,6 @@
 # Final development report — Regain Physiotherapy & Rehab
 
-Branch: `claude/inspiring-johnson-af5bg5` · Report date: 16 Dec 2026 (revised: appointment requests now go to WhatsApp)
+Branch: `claude/inspiring-johnson-af5bg5` · Report date: 16 Dec 2026 (revised: appointment requests go to WhatsApp; homepage v3 design built from the approved concept)
 
 **Status legend**
 - ✅ Completed and verified (tested in this build)
@@ -17,14 +17,15 @@ platform. It keeps the approved identity: white / teal / deep emerald, the grain
 flowing-line textures, and the typography.
 
 The upgrade adds:
-- An appointment form that checks the details, then opens WhatsApp with the request ready to send to the clinic (+91 97896 01588). Nothing is stored by the website, so there is no database to fill up, pay for or crash.
+- A booking card in the homepage hero (the client's priority #1): tap a treatment, a day and a time slot, add a name and mobile number, and WhatsApp opens with the request ready to send to the clinic (+91 97896 01588). Nothing is stored by the website, so there is no database to fill up, pay for or crash.
+- Homepage v3 (the approved concept): aurora light, dot-grid and flow-line textures, an animated ring around the booking card, a live IST “Open now / Closed now” status, a “three steps” booking explainer, a bento treatment grid, a redesigned physiotherapist section, honest Google-review links, an hours bar with a live “now” marker and a floating mobile action bar.
 - Local SEO for Parappana Agrahara: one page per service, structured data, sitemap.
 - Consent-gated GA4 conversion tracking.
 - A mobile action bar.
-- New hand-built motion graphics: an animated goniometer and limb in the hero, and per-service animated illustrations.
+- Hand-built motion graphics (CSS/SVG only): headline rise-in with a drawn underline, rotating booking-card ring, drifting aurora, flowing lines, per-service animated illustrations, pin-drop map card and scroll reveals.
 
 All of it was tested locally:
-- 67/67 browser end-to-end checks pass.
+- 69/69 browser end-to-end checks pass.
 - 30/30 unit tests pass.
 - Lint, typecheck and production build are clean.
 
@@ -51,15 +52,15 @@ area, login and related code have been removed. The whole site is now static.
 
 | Area | Change | Status |
 |---|---|---|
-| Hero | H1 “Expert Physiotherapy in Parappana Agrahara, Bangalore”, the approved description, primary **Book an Appointment** button, plus Call / WhatsApp / Get Directions. Location, timings and “by appointment” shown above the fold | ✅ |
-| Homepage order | Nav → Hero → Trust strip → Services → Physiotherapist → Why choose → Clinic photos* → Reviews → Booking → FAQ → Map/Contact → Footer (*hidden until real photos exist) | ✅ |
-| Motion & textures | Animated goniometer/limb hero art, pulse rings, orbits, flowing lines, halo light, drifting textures, text rise-in, scroll reveals, tile spotlight, magnetic buttons, per-service animated SVGs, marquee ribbon, view transitions. All are CSS/SVG (no heavy libraries), switched off for reduced-motion users, and the looping ones start only after page load | ✅ |
+| Hero | H1 “Expert Physiotherapy in Parappana Agrahara, Bangalore”, the approved description, the **booking card** beside it (first thing after the headline on mobile), plus Call / WhatsApp / Directions and physiotherapist, timings and address facts above the fold | ✅ |
+| Homepage order | Live top bar → Nav → Hero + booking card → Treatment ribbon → Three-step booking explainer → Treatments bento → Physiotherapist → Clinic photos* → Google reviews → Visit (address, phone, WhatsApp, live hours, map) → FAQ → Closing CTA → Footer (*hidden until real photos exist) | ✅ |
+| Motion & textures | Aurora light, dot grid, animated flow lines, headline rise-in with drawn underline, rotating conic ring on the booking card, live status pulse, card spotlight, magnetic buttons, per-service animated SVGs, breathing portrait ring, floating cards, pin-drop map, serif marquee ribbon, scroll reveals, view transitions. All are CSS/SVG (no heavy libraries), switched off for reduced-motion users, and the looping ones start only after page load | ✅ |
 | Services | The 6 approved services, each with its own SEO page (conditions, who may benefit, approach, what to expect, FAQs, related services), a quick-view modal (Book / WhatsApp / Learn more) and a crawlable link | ✅ |
 | Remaining 2 services | Not invented. Marked as pending | 📋 |
 | Physiotherapist | Home section plus a `/dr-anandharaj` page. Only “BPT” is stated. A monogram stands in for the photo | ✅ / 📋 photo |
 | Gallery | Lightbox with keyboard, swipe and zoom, by category. It appears automatically once genuine photos are added | ✅ code / 📋 photos |
 | Reviews | Links to read and leave Google reviews. No fabricated reviews, rating or review schema | ✅ |
-| Appointment form → WhatsApp | Name, mobile, date, time slot (08:00–21:30), service, optional message. Real-time validation (Indian mobile numbers; no past dates or times; ≤ 90 days ahead; clinic hours). **Continue on WhatsApp** opens `wa.me/919789601588` with a neatly formatted message containing all the details. A follow-up screen offers “Open WhatsApp again” and Call. `?service=` preselect | ✅ |
+| Booking card → WhatsApp | Treatment chips, 14 day chips, Morning/Afternoon/Evening slots (08:00–21:30, past times disabled), name, mobile, optional note. Validation (Indian mobile numbers; no past dates or times; ≤ 90 days ahead; clinic hours). **Book on WhatsApp** opens `wa.me/919789601588` with a neatly formatted message containing all the details. A follow-up screen offers “Open WhatsApp again” and Call. `?service=` preselect | ✅ |
 | Admin dashboard / database | Removed at the agency's request. Requests are managed in the clinic's WhatsApp | — |
 | Map | Click-to-load Google map, built from the name and address. No guessed coordinates | ✅ |
 | Mobile | Sticky Book / Call / WhatsApp bar (hidden while typing). Tested at 320–1920 px. Touch targets ≥ 44 px | ✅ |
@@ -73,8 +74,8 @@ The original repository held only `README.md`, so every application file is new:
 - `app/`: root layout, `(site)` pages (home, about, appointment, contact,
   dr-anandharaj, faqs, first-visit, privacy, treatments, treatments/[slug]),
   `not-found`, `sitemap`, `robots`, `opengraph-image`, `icon.svg`, `globals.css`
-- `components/`: Header, Footer, ActionBar, AppointmentForm, ServiceGrid, ServiceArt,
-  MotionArt, Gallery, MapEmbed, Consent, Interactions, Sections, JsonLd, Icons, Logo
+- `components/`: Header, Footer, ActionBar, BookingCard, Live (top bar, hours row, open status),
+  ServiceGrid, ServiceArt, Gallery, MapEmbed, Consent, Interactions, Sections, JsonLd, Icons, Logo
 - `lib/`: site, services, faqs, gallery, reviews, validation (including the WhatsApp
   message builder), analytics, schema
 - `next.config.ts`, `scripts/e2e.mjs`, `tests/`, `docs/`, config files, `README.md` (updated)
@@ -176,6 +177,7 @@ Notes:
 - INP cannot be measured in the lab; TBT is used as a proxy. Field data will appear in
   Search Console after launch.
 - Home page JS ≈ 179 KB transferred (framework included). No images are used for decoration.
+- **Homepage v3 re-measured** (local build, previews `noindex`): mobile Performance 94 / 94 / 88 over three runs (LCP 2.9–3.0 s simulated, TBT 130–290 ms, CLS ≈ 0), Accessibility 100, Best practices 100; desktop 100 / 100 / 100, LCP 0.6 s. `/appointment` mobile: Performance 96, Accessibility 100, LCP 2.6 s. SEO showed 66 only because of the intentional preview `noindex` (the only failing SEO audit is “is-crawlable”).
 
 ## 10. Testing results
 
@@ -185,7 +187,7 @@ Notes:
 | TypeScript | ✅ clean |
 | Unit tests (Vitest): validation, phone normalisation, WhatsApp message format | ✅ 30/30 |
 | Production build | ✅ every route static; no server code |
-| End-to-end (Playwright/Chromium) | ✅ 67/67 |
+| End-to-end (Playwright/Chromium) | ✅ 69/69 |
 
 The end-to-end suite covers:
 - SEO and metadata
@@ -194,7 +196,7 @@ The end-to-end suite covers:
 - Consent gating
 - Analytics events and PII leakage
 - Service modals: open, Esc, focus return
-- The full form flow: validation, WhatsApp hand-off (number and message), nothing sent to any server
+- The full booking-card flow: chips and slots, validation and focus, WhatsApp hand-off (number and message), nothing sent to any server
 - All 6 service pages and a broken-link crawl
 - 404, sitemap and robots
 - Legacy redirects
@@ -213,7 +215,7 @@ on a real iPhone and Android phone during preview review.
 2. A genuine **photo of Dr. Anandharaj**, plus any further verified qualifications or registration number
 3. Genuine **clinic photos**: exterior, reception, treatment area, equipment
 4. **Google Business Profile**: Place ID, current rating and count, approved review excerpts
-5. **Opening days** (timings are 8:00 AM – 10:00 PM, but which days?)
+5. **Opening days** (timings are 8:00 AM – 10:00 PM, but which days?). Until confirmed, the live “Open now / Closed now” status applies 8 AM – 10 PM to every day; set `clinic.hours.days` to make it day-aware
 6. **Map coordinates** from the Business Profile pin (optional; improves schema)
 7. Final **domain name**
 8. Official **social profile** links, if any

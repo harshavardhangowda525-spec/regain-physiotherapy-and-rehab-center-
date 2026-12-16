@@ -4,11 +4,11 @@ import type { Faq } from './services'
 export const faqs: Faq[] = [
   {
     q: 'How do I request an appointment?',
-    a: `Fill in the appointment form on this website and it will open WhatsApp with your request ready to send, or call ${clinic.phoneDisplay}. The clinic will reply to confirm a time.`,
+    a: `Choose a treatment, day and time in the booking card on this website and tap “Book on WhatsApp” — WhatsApp opens with your request ready to send. You can also call ${clinic.phoneDisplay}. The clinic will reply to confirm a time.`,
   },
   {
-    q: 'Is my appointment confirmed when I submit the form?',
-    a: 'The form opens WhatsApp with your appointment request ready to send to the clinic. Your appointment is confirmed only when the clinic replies.',
+    q: 'Is my appointment confirmed when I send the request?',
+    a: 'Booking opens WhatsApp with your appointment request ready to send to the clinic. Your appointment is confirmed only when the clinic replies.',
   },
   {
     q: 'What are the clinic timings?',
@@ -20,7 +20,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'What if I’m unsure which treatment to choose?',
-    a: `Select “General physiotherapy / not sure” when you enquire. You can discuss your goals with ${clinic.doctor.name} at your visit.`,
+    a: `Choose “Not sure / general” when you book. You can discuss your goals with ${clinic.doctor.name} at your visit.`,
   },
   {
     q: 'What should I bring to my first visit?',

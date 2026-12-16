@@ -5,7 +5,8 @@ import type { Faq } from '@/lib/services'
 import { breadcrumbSchema } from '@/lib/schema'
 import { JsonLd } from './JsonLd'
 import { MapEmbed } from './MapEmbed'
-import { Award, Calendar, Chat, Clock, Heart, MapPin, Navigation, Phone, Plus, Star, User, WhatsApp } from './Icons'
+import { HoursItem } from './Live'
+import { Arrow, Award, Calendar, Chat, Clock, Heart, MapPin, Phone, Plus, Shield, Star, User, WhatsApp } from './Icons'
 
 /* ── Inner page banner with breadcrumb navigation + BreadcrumbList schema ── */
 export function PageBanner({ kicker, title, lead, crumbs }: { kicker: string; title: React.ReactNode; lead?: string; crumbs: { name: string; path: string }[] }) {
@@ -32,24 +33,24 @@ export function PageBanner({ kicker, title, lead, crumbs }: { kicker: string; ti
 
 /* ── Contact actions row ── */
 export function ContactButtons({ loc, light = false }: { loc: string; light?: boolean }) {
-  const cls = light ? 'btn ghostLight' : 'btn secondary'
+  const cls = light ? 'btn ghost' : 'btn glass'
   return (
     <div className="btnRow">
-      <Link className={`btn ${light ? 'white' : 'primary'} magnetic`} href="/appointment" data-track="appointment_cta_click" data-loc={loc}>
+      <Link className={`btn ${light ? 'light' : 'primary'} magnetic`} href="/appointment" data-track="appointment_cta_click" data-loc={loc}>
         <Calendar size={18} /> Book an Appointment
       </Link>
       <a className={cls} href={clinic.telHref} data-track="phone_click" data-loc={loc}><Phone size={18} /> Call</a>
-      <a className={cls} href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc={loc}><WhatsApp size={18} /> WhatsApp</a>
+      <a className={cls} href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc={loc}><WhatsApp size={18} className={light ? undefined : 'waIc'} /> WhatsApp</a>
     </div>
   )
 }
 
-/* ── Professional physiotherapist profile ── */
+/* ── Physiotherapist portrait: the genuine photo once supplied, otherwise a monogram (never a stock or AI image) ── */
 export function DoctorPortrait() {
   const d = clinic.doctor
   return (
-    <div className="portraitFrame" data-reveal="scale">
-      <div className="portraitInner">
+    <div className="portraitWrap" data-reveal="scale">
+      <div className="portrait">
         {d.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={d.photo} alt={`${d.name}, ${d.qualification}, physiotherapist at ${clinic.name}`} />
@@ -61,37 +62,40 @@ export function DoctorPortrait() {
             </div>
           </div>
         )}
+        <i className="ring" aria-hidden />
       </div>
-      <div className="chip credential">
+      <div className="floatCard q" aria-hidden>
         <span className="ico"><Award size={20} /></span>
-        <span>{d.qualification}<small>Bachelor of Physiotherapy</small></span>
+        <div><b>{d.qualification}</b><span>Bachelor of Physiotherapy</span></div>
+      </div>
+      <div className="floatCard q2" aria-hidden>
+        <span className="ico"><Heart size={20} /></span>
+        <div><b>One-to-one care</b><span>Plans built around you</span></div>
       </div>
     </div>
   )
 }
 
-export function ProfileSection() {
+export function ProfileSection({ tinted = false }: { tinted?: boolean }) {
   const d = clinic.doctor
   return (
-    <section className="profileSection blockpad" aria-labelledby="profile-title">
-      <div className="wrap profileGrid">
+    <section className={`docSec blockpad${tinted ? ' tinted' : ''}`} id="doctor" aria-labelledby="profile-title">
+      <div className="wrap docGrid">
         <DoctorPortrait />
         <div data-reveal>
           <div className="kicker">Your physiotherapist</div>
           <h2 id="profile-title">Meet <em>{d.name}</em></h2>
-          <div className="profileMeta">
-            <span className="badge"><Award size={16} /> {d.qualification} — Bachelor of Physiotherapy</span>
-            <span className="badge"><MapPin size={16} /> {clinic.locality}, {clinic.city}</span>
+          <div className="creds">
+            <span className="cred"><Award size={17} /> {d.qualification} — Bachelor of Physiotherapy</span>
+            <span className="cred"><MapPin size={17} /> {clinic.locality}, {clinic.city}</span>
           </div>
           <p className="lead">
             {d.name} is the physiotherapist at {clinic.name}. At Regain, the conversation starts with what you want to do again — walking to work, playing a favourite sport or simply reaching a high shelf.
           </p>
-          <p className="quote">
-            Care is planned around <em>your goals</em>, your routine and a clear explanation of each step.
-          </p>
+          <p className="docQuote">Care is planned around your goals, your routine and a clear explanation of each step.</p>
           <div className="btnRow">
             <Link className="btn primary magnetic" href="/appointment" data-track="appointment_cta_click" data-loc="profile_section"><Calendar size={18} /> Book with {d.name}</Link>
-            <Link className="btn secondary" href="/dr-anandharaj">View full profile</Link>
+            <Link className="btn glass" href="/dr-anandharaj">Full profile <Arrow size={17} /></Link>
           </div>
         </div>
       </div>
@@ -130,47 +134,66 @@ export function WhySection() {
   )
 }
 
-/* ── Google reviews: approved content only; otherwise links to Google ── */
+/* ── Google reviews: approved excerpts only; otherwise honest links to Google ── */
 export function ReviewsSection() {
   const r = googleReviews
+  const hasRating = !!(r.rating && r.count)
   return (
-    <section className="reviews blockpad" aria-labelledby="reviews-title">
-      <div className="wrap reviewsGrid">
-        <div data-reveal>
-          <div className="kicker">Patient reviews</div>
-          <h2 id="reviews-title">Read what patients say <em>on Google</em></h2>
-          <p>Reviews are written by patients on the clinic’s Google Business Profile. We link to them directly so you can read every review in full.</p>
-          <div className="btnRow">
-            <a className="btn white" href={maps.search} target="_blank" rel="noopener" data-track="review_click" data-loc="read_reviews"><Star size={18} /> Read Google Reviews</a>
-            <a className="btn ghostLight" href={maps.writeReview ?? maps.search} target="_blank" rel="noopener" data-track="review_click" data-loc="leave_review"><Chat size={18} /> Leave a Google Review</a>
+    <section className="reviews blockpad" id="reviews" aria-labelledby="reviews-title">
+      <div className="wrap">
+        <div className="splitHead">
+          <div data-reveal>
+            <div className="kicker">Patient reviews</div>
+            <h2 id="reviews-title">What patients say <em>on Google</em></h2>
+          </div>
+          <div className="gBadge" data-reveal>
+            <span className="g"><Star size={22} style={{ color: '#f3b02b' }} fill="currentColor" /></span>
+            {hasRating ? (
+              <div>
+                <b><strong>{r.rating!.toFixed(1)}</strong><span className="stars" aria-hidden>★★★★★</span></b>
+                <span>{r.count} reviews on Google{r.asOf ? ` · as of ${r.asOf}` : ''}</span>
+              </div>
+            ) : (
+              <div><b>Reviews on Google</b><span>Read them on the clinic’s Google profile</span></div>
+            )}
           </div>
         </div>
-        <div className="reviewPanel" data-reveal="scale">
-          {r.rating && r.count ? (
-            <div className="rating">
-              <strong>{r.rating.toFixed(1)}</strong>
-              <span className="stars" aria-label={`${r.rating} out of 5 stars`}>★★★★★</span>
-              <span>{r.count} Google reviews</span>
+
+        {r.reviews.length ? (
+          <div className="rGrid">
+            {r.reviews.slice(0, 3).map((rv, i) => (
+              <figure className="rCard" key={rv.author + rv.date} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}>
+                <span className="stars" aria-label={`${rv.rating} out of 5 stars`}>{'★'.repeat(rv.rating)}</span>
+                <blockquote><p>{rv.text}</p></blockquote>
+                <figcaption>{rv.author} <span>· {rv.date}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <div className="rInvite">
+            <div className="rCard" data-reveal>
+              <span className="ico"><Star size={22} /></span>
+              <h3>Read every review</h3>
+              <p>Reviews are written by patients on the clinic’s Google Business Profile. We link to them so you can read each one in full.</p>
             </div>
-          ) : null}
-          {r.reviews.length ? (
-            <div className="reviewCards">
-              {r.reviews.slice(0, 3).map((rv) => (
-                <figure className="reviewCard" key={rv.author + rv.date}>
-                  <span className="stars" aria-label={`${rv.rating} out of 5 stars`}>{'★'.repeat(rv.rating)}</span>
-                  <blockquote><p>{rv.text}</p></blockquote>
-                  <figcaption style={{ fontWeight: 700, marginTop: 8 }}>{rv.author} · <span className="note">{rv.date}</span></figcaption>
-                </figure>
-              ))}
-            </div>
-          ) : (
-            <div>
+            <div className="rCard" data-reveal style={{ ['--d' as string]: '80ms' }}>
+              <span className="ico"><Chat size={22} /></span>
               <h3>Visited Regain recently?</h3>
-              <p>Sharing your experience on Google helps other people in {clinic.locality} find physiotherapy care nearby. Please avoid sharing private health details in public reviews.</p>
+              <p>Sharing your experience on Google helps people in {clinic.locality} find physiotherapy care nearby.</p>
             </div>
-          )}
-          {(r.reviews.length > 0 || r.rating) && <p className="attribution">Source: Google reviews{r.asOf ? `, as of ${r.asOf}` : ''}.</p>}
+            <div className="rCard" data-reveal style={{ ['--d' as string]: '160ms' }}>
+              <span className="ico"><Shield size={22} /></span>
+              <h3>Keep it general</h3>
+              <p>Please avoid sharing private health details in public reviews.</p>
+            </div>
+          </div>
+        )}
+
+        <div className="btnRow" data-reveal>
+          <a className="btn light" href={maps.search} target="_blank" rel="noopener" data-track="review_click" data-loc="read_reviews"><Star size={18} /> Read Google Reviews</a>
+          <a className="btn ghost" href={maps.writeReview ?? maps.search} target="_blank" rel="noopener" data-track="review_click" data-loc="leave_review"><Chat size={18} /> Leave a Google Review</a>
         </div>
+        {(r.reviews.length > 0 || hasRating) && <p className="attribution">Source: Google reviews{r.asOf ? `, as of ${r.asOf}` : ''}.</p>}
       </div>
     </section>
   )
@@ -184,15 +207,15 @@ export function FaqList({ items, title = <>Before your <em>visit</em></>, id = '
         <div data-reveal>
           <div className="kicker">FAQs</div>
           <h2 id={id}>{title}</h2>
-          <p>Can’t find your answer? Call the clinic on <a className="link" href={clinic.telHref}>{clinic.phoneDisplay}</a>.</p>
+          <p className="lead">Can’t find your answer? Call the clinic on <a className="link" href={clinic.telHref} data-track="phone_click" data-loc="faq">{clinic.phoneDisplay}</a>.</p>
           <Link className="link" href="/first-visit" style={{ display: 'inline-block', marginTop: 12 }}>First visit checklist</Link>
         </div>
         <div className="faq" data-reveal>
-          {items.map((f) => (
-            <details key={f.q}>
+          {items.map((f, i) => (
+            <details key={f.q} open={i === 0 || undefined}>
               <summary>
                 {f.q}
-                <Plus size={20} />
+                <span className="pm" aria-hidden><Plus size={18} /></span>
               </summary>
               <p>{f.a}</p>
             </details>
@@ -203,45 +226,59 @@ export function FaqList({ items, title = <>Before your <em>visit</em></>, id = '
   )
 }
 
-/* ── Map + contact ── */
+/* ── Visit: address, contact, live hours and the map ── */
 export function LocationSection({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const H = headingLevel === 2 ? 'h2' : 'h3'
   return (
-    <section className="blockpad" aria-labelledby="loc-title" id="location">
-      <div className="wrap locationGrid">
+    <section className="visitSec blockpad" aria-labelledby="loc-title" id="location">
+      <div className="wrap">
         <div data-reveal>
-          <div className="kicker">Find the clinic</div>
-          <H id="loc-title" style={headingLevel === 3 ? { fontSize: 'clamp(2rem,3vw,3rem)' } : undefined}>Visit us in <em>{clinic.locality}</em></H>
-          <div className="contactList">
-            <div className="contactRow"><MapPin /><span>{clinic.fullAddress}<small>Clinic address</small></span></div>
-            <a className="contactRow" href={clinic.telHref} data-track="phone_click" data-loc="location"><Phone /><span>{clinic.phoneDisplay}<small>Tap to call the clinic</small></span></a>
-            <a className="contactRow" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="location"><WhatsApp size={22} /><span>WhatsApp {clinic.phoneDisplay}<small>Send us a message</small></span></a>
-            <a className="contactRow" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="location"><Navigation /><span>Get directions<small>Opens Google Maps</small></span></a>
-          </div>
-          <div className="hoursCard">
-            <Clock size={22} style={{ color: 'var(--sea)' }} />
-            <span><b>Clinic timings</b><br />{clinic.hours.display}</span>
-          </div>
+          <div className="kicker">Visit the clinic</div>
+          <H id="loc-title" style={headingLevel === 3 ? { fontSize: 'clamp(2rem,3.6vw,3.2rem)', fontWeight: 800, letterSpacing: '-.045em', lineHeight: 1.04 } : undefined}>
+            Find us in <em>{clinic.locality}</em>
+          </H>
         </div>
-        <div data-reveal="scale">
-          <MapEmbed />
+        <div className="vGrid">
+          <div className="vList">
+            <a className="vItem" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="location" data-reveal>
+              <span className="ic"><MapPin size={22} /></span>
+              <div><b>66, 1st Main Road, Sai Sree Layout</b><span>{clinic.locality}, {clinic.address.locality}, {clinic.address.region} – {clinic.address.postalCode}</span></div>
+            </a>
+            <a className="vItem" href={clinic.telHref} data-track="phone_click" data-loc="location" data-reveal style={{ ['--d' as string]: '60ms' }}>
+              <span className="ic"><Phone size={22} /></span>
+              <div><b>{clinic.phoneDisplay}</b><span>Tap to call the clinic</span></div>
+            </a>
+            <a className="vItem" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="location" data-reveal style={{ ['--d' as string]: '120ms' }}>
+              <span className="ic waIc"><WhatsApp size={22} /></span>
+              <div><b>WhatsApp the clinic</b><span>Quick questions welcome</span></div>
+            </a>
+            <HoursItem />
+          </div>
+          <div data-reveal="scale">
+            <MapEmbed />
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-/* ── Closing call-to-action band ── */
+/* ── Closing call to action ── */
 export function CtaBand() {
   return (
-    <section className="ctaBand blockpad" aria-labelledby="cta-title">
-      <div className="wrap ctaInner">
-        <div data-reveal>
-          <div className="kicker">Regain Physiotherapy &amp; Rehab</div>
-          <h2 id="cta-title">Ready to plan your <em>appointment?</em></h2>
-          <p>{clinic.fullAddress} · {clinic.hours.display}</p>
+    <section className="ctaSec" aria-labelledby="cta-title">
+      <div className="wrap">
+        <div className="ctaBox" data-reveal>
+          <div>
+            <h2 id="cta-title">Ready to move <em>better?</em></h2>
+            <p>Book a physiotherapy visit at {clinic.name}, {clinic.locality}. Open {clinic.hours.display}.</p>
+          </div>
+          <div className="ctaBtns">
+            <Link className="btn light xl" href="/appointment" data-track="appointment_cta_click" data-loc="cta_band"><Calendar size={19} /> Book an Appointment</Link>
+            <a className="btn ghost" href={clinic.telHref} data-track="phone_click" data-loc="cta_band"><Phone size={18} /> Call {clinic.phoneDisplay}</a>
+            <a className="btn ghost" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="cta_band"><WhatsApp size={18} /> WhatsApp</a>
+          </div>
         </div>
-        <div data-reveal><ContactButtons loc="cta_band" light /></div>
       </div>
     </section>
   )

@@ -36,9 +36,9 @@ export function Header() {
             <Phone size={18} />
             <span>{clinic.phoneDisplay}</span>
           </a>
-          <Link className="btn primary magnetic" href="/appointment" data-track="appointment_cta_click" data-loc="header">
+          <Link className="btn primary magnetic" href={pathname === '/' ? '#book' : '/appointment'} data-track="appointment_cta_click" data-loc="header">
             <Calendar size={18} />
-            Book an Appointment
+            Book Appointment
           </Link>
           <button className="menuBtn" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
             {open ? <Close /> : <Menu />}

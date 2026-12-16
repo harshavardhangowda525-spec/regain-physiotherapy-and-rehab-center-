@@ -20,13 +20,13 @@ export default function DoctorPage() {
     <>
       <JsonLd data={personSchema()} />
       <PageBanner kicker="Our physiotherapist" title={<>{d.name}, <em>{d.qualification}</em></>} crumbs={[{ name: d.name, path: '/dr-anandharaj' }]} />
-      <section className="profileSection blockpad">
-        <div className="wrap profileGrid">
+      <section className="docSec tinted blockpad">
+        <div className="wrap docGrid">
           <DoctorPortrait />
           <div>
-            <div className="profileMeta" style={{ marginTop: 0 }}>
-              <span className="badge"><Award size={16} /> {d.qualification} — Bachelor of Physiotherapy</span>
-              <span className="badge"><MapPin size={16} /> {clinic.name}</span>
+            <div className="creds" style={{ marginTop: 0 }}>
+              <span className="cred"><Award size={17} /> {d.qualification} — Bachelor of Physiotherapy</span>
+              <span className="cred"><MapPin size={17} /> {clinic.name}</span>
             </div>
             <h2>A patient-centred <em>approach</em></h2>
             <p className="lead">

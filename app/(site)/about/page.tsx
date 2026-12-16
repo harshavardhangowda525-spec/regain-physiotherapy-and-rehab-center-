@@ -23,7 +23,7 @@ export default function AboutPage() {
           </p>
         </div>
       </section>
-      <ProfileSection />
+      <ProfileSection tinted />
       <WhySection />
       <CtaBand />
     </>

@@ -20,10 +20,10 @@ export default function TreatmentsPage() {
         lead="Choose a treatment to see what an assessment could cover and what to expect at your visit."
         crumbs={[{ name: 'Treatments', path: '/treatments' }]}
       />
-      <section className="collection blockpad" aria-label="Treatments">
-        <div className="wrap" style={{ marginTop: -20 }}>
+      <section className="services blockpad" aria-label="Treatments" style={{ paddingTop: 20 }}>
+        <div className="wrap">
           <ServiceGrid services={services} />
-          <p className="note center" style={{ marginTop: 32 }}>Not sure which applies to you? Choose “General physiotherapy / not sure” when you enquire.</p>
+          <p className="note center" style={{ marginTop: 32 }}>Not sure which applies to you? Choose “Not sure / general” when you book and Dr. Anandharaj will advise at your assessment.</p>
         </div>
       </section>
       <CtaBand />

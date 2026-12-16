@@ -4,82 +4,81 @@ import { clinic, maps, whatsappHref } from '@/lib/site'
 import { services } from '@/lib/services'
 import { faqs } from '@/lib/faqs'
 import { gallery } from '@/lib/gallery'
-import { MotionArt } from '@/components/MotionArt'
+import { BookingCard } from '@/components/BookingCard'
 import { ServiceGrid } from '@/components/ServiceGrid'
-import { AppointmentForm } from '@/components/AppointmentForm'
 import { Gallery } from '@/components/Gallery'
-import { CtaBand, FaqList, LocationSection, ProfileSection, ReviewsSection, WhySection } from '@/components/Sections'
-import { Award, Calendar, Clock, Heart, MapPin, Navigation, Phone, Shield, WhatsApp } from '@/components/Icons'
+import { CtaBand, FaqList, LocationSection, ProfileSection, ReviewsSection } from '@/components/Sections'
+import { Arrow, Award, Calendar, Chat, Clock, MapPin, Navigation, Phone, WhatsApp } from '@/components/Icons'
 
 export const metadata: Metadata = {
   title: 'Physiotherapy in Parappana Agrahara | Regain Physiotherapy & Rehab',
   alternates: { canonical: '/' },
 }
 
+const STEPS = [
+  { icon: Calendar, title: 'Choose a time', text: 'Pick a treatment, a day and a time between 8 AM and 10 PM.' },
+  { icon: WhatsApp, title: 'Send on WhatsApp', text: 'Your request opens in WhatsApp, already written. Just press send.' },
+  { icon: Chat, title: 'The clinic confirms', text: 'Regain replies to confirm your appointment time. Then you simply come in.' },
+]
+
 export default function HomePage() {
   const ribbon = [...services.map((s) => s.name), 'Personalised rehabilitation', `Open ${clinic.hours.display}`]
   return (
     <>
-      {/* 1–2 · Appointment-focused hero */}
+      {/* Hero: local headline + the booking card as the centre of the page */}
       <section className="hero" aria-labelledby="hero-title">
+        <i className="aurora a1" aria-hidden />
+        <i className="aurora a2" aria-hidden />
+        <i className="dots" aria-hidden />
+        <svg className="flowsvg" viewBox="0 0 1440 500" preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id="heroFlow" x1="0" x2="1">
+              <stop offset="0" stopColor="#52c3a5" stopOpacity="0" />
+              <stop offset=".5" stopColor="#00786c" />
+              <stop offset="1" stopColor="#52c3a5" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0 380C240 300 420 460 720 360S1200 220 1440 300" />
+          <path d="M0 410C260 330 460 480 740 390S1220 250 1440 330" />
+          <path d="M0 440C280 360 500 500 760 420S1240 280 1440 360" />
+        </svg>
+
         <div className="wrap heroGrid">
-          <div>
-            <a className="place" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero_pill">
-              <span className="dot" aria-hidden /> {clinic.locality}, {clinic.cityAlt}
+          <div className="heroText">
+            <a className="pill" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero_pill">
+              <i aria-hidden><MapPin size={14} /></i> Physiotherapy clinic in {clinic.locality}
             </a>
-            <h1 id="hero-title" className="heroTitle">
-              <span>Expert Physiotherapy </span>
-              <span>in <em className="gradText">Parappana Agrahara</em>, </span>
-              <span>Bangalore</span>
+            <h1 id="hero-title">
+              <span className="line"><span>Expert Physiotherapy </span></span>
+              <span className="line">
+                <span>
+                  in{' '}
+                  <em>
+                    Parappana Agrahara,
+                    <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden><path d="M3 14C80 4 200 2 297 10" /></svg>
+                  </em>{' '}
+                </span>
+              </span>
+              <span className="line"><span>Bangalore</span></span>
             </h1>
-            <p className="heroLead">
+            <p className="lead heroLead">
               Personalised physiotherapy and rehabilitation care to help you manage pain, improve mobility and support your recovery. Consult {clinic.doctor.name} at {clinic.name}.
             </p>
-            <div className="heroCtas">
-              <Link className="btn primary magnetic" href="/appointment" data-track="appointment_cta_click" data-loc="hero">
-                <Calendar size={20} /> Book an Appointment
-              </Link>
-            </div>
-            <div className="quickRow">
-              <a className="quick" href={clinic.telHref} data-track="phone_click" data-loc="hero"><Phone size={18} /> Call the Clinic</a>
-              <a className="quick wa" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="hero"><WhatsApp size={18} /> Chat on WhatsApp</a>
-              <a className="quick" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero"><Navigation size={18} /> Get Directions</a>
+            <div className="quick">
+              <a className="btn glass" href={clinic.telHref} data-track="phone_click" data-loc="hero"><Phone size={19} /> Call Clinic</a>
+              <a className="btn glass" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="hero"><WhatsApp size={19} className="waIc" /> WhatsApp</a>
+              <a className="btn glass" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero"><Navigation size={19} /> Directions</a>
             </div>
             <ul className="facts" aria-label="Clinic information">
-              <li className="fact"><MapPin /><div><b>Sai Sree Layout</b><span>{clinic.locality}, {clinic.city}</span></div></li>
-              <li className="fact"><Clock /><div><b>{clinic.hours.display}</b><span>Clinic timings</span></div></li>
-              <li className="fact"><Calendar /><div><b>By appointment</b><span>Enquire online, call or WhatsApp</span></div></li>
+              <li className="fact"><span className="ic"><Award size={19} /></span><div><b>{clinic.doctor.name}, {clinic.doctor.qualification}</b><span>Your physiotherapist</span></div></li>
+              <li className="fact"><span className="ic"><Clock size={19} /></span><div><b>8 AM – 10 PM</b><span>Early &amp; late visits</span></div></li>
+              <li className="fact"><span className="ic"><MapPin size={19} /></span><div><b>Sai Sree Layout</b><span>1st Main Road, 560100</span></div></li>
             </ul>
           </div>
 
-          <div className="stage">
-            <div className="halo" aria-hidden />
-            <div className="canvas" aria-hidden>
-              <MotionArt />
-            </div>
-            <div className="chip doctor" aria-hidden>
-              <span className="mono">A</span>
-              <span>{clinic.doctor.name}<small>{clinic.doctor.qualification} · Physiotherapist</small></span>
-            </div>
-            <div className="chip hours" aria-hidden>
-              <span className="live" />
-              <span>{clinic.hours.display}<small>Clinic timings</small></span>
-            </div>
-            <Link className="chip book" href="/appointment" data-track="appointment_cta_click" data-loc="hero_card">
-              <span className="ico"><Calendar size={20} /></span>
-              <span>Appointment enquiry<small>Choose your preferred time</small></span>
-            </Link>
+          <div className="bookWrap" id="book">
+            <BookingCard location="home_hero" />
           </div>
-        </div>
-      </section>
-
-      {/* 3 · Clinic information & trust indicators */}
-      <section className="strip" aria-label="Clinic highlights">
-        <div className="wrap stripGrid">
-          <div className="stripItem"><Award /><div><b>Qualified physiotherapist</b><span>{clinic.doctor.name}, {clinic.doctor.qualification}</span></div></div>
-          <div className="stripItem"><Heart /><div><b>Personalised care</b><span>Plans built around your goals</span></div></div>
-          <div className="stripItem"><MapPin /><div><b>Easy to reach</b><span><a href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="strip">1st Main Road, Sai Sree Layout</a></span></div></div>
-          <div className="stripItem"><Shield /><div><b>Privacy respected</b><span>Requests go straight to the clinic</span></div></div>
         </div>
       </section>
 
@@ -88,73 +87,86 @@ export default function HomePage() {
           {[0, 1].map((k) => (
             <span key={k}>
               {ribbon.map((r) => (
-                <span key={r + k}>
-                  <em>{r}</em>
-                  <i />
-                </span>
+                <span key={r + k}>{r}</span>
               ))}
             </span>
           ))}
         </div>
       </div>
 
-      {/* 4 · Services */}
-      <section id="treatments" className="collection blockpad center" aria-labelledby="services-title">
+      {/* How booking works */}
+      <section className="how blockpad center" aria-labelledby="how-title">
         <div className="wrap">
           <div className="sectionHead" data-reveal>
-            <div className="kicker">Physiotherapy &amp; rehab</div>
-            <h2 id="services-title">Physiotherapy <em>services</em></h2>
-            <p className="lead" style={{ marginInline: 'auto' }}>Select a treatment for a quick overview, or open the full guide. Every plan is personalised after an assessment.</p>
+            <div className="kicker">Booking made simple</div>
+            <h2 id="how-title">From search to <em>session</em> in three steps</h2>
           </div>
-          <ServiceGrid services={services} />
-          <Link className="btn secondary" href="/treatments" style={{ marginTop: 40 }}>View all treatments</Link>
+          <ol className="howGrid">
+            {STEPS.map((s, i) => (
+              <li className="howCard" key={s.title} data-reveal style={{ ['--d' as string]: `${i * 90}ms` }}>
+                <span className="num"><s.icon size={32} /><b>{i + 1}</b></span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* 5 · Physiotherapist profile */}
+      {/* Treatments */}
+      <section id="treatments" className="services blockpad" aria-labelledby="services-title">
+        <div className="wrap">
+          <div className="splitHead">
+            <div data-reveal>
+              <div className="kicker">Treatments</div>
+              <h2 id="services-title">Physiotherapy <em>services</em><br /> in {clinic.locality}</h2>
+            </div>
+            <p className="lead" data-reveal>Every plan starts with an assessment and is built around what you want to do again — walking, working, playing or simply reaching a high shelf.</p>
+          </div>
+          <ServiceGrid
+            services={services}
+            cta={
+              <div className="svc dark ctaCard" data-reveal>
+                <div>
+                  <h3>Not sure which treatment you need?</h3>
+                  <p>Book a general assessment. {clinic.doctor.name} will listen, assess how you move and suggest a plan.</p>
+                </div>
+                <div className="btnRow">
+                  <Link className="btn light" href="/appointment" data-track="appointment_cta_click" data-loc="services_general"><Calendar size={18} /> Book an assessment</Link>
+                  <Link className="btn ghost" href="/treatments">All treatments <Arrow size={17} /></Link>
+                </div>
+              </div>
+            }
+          />
+        </div>
+      </section>
+
+      {/* Physiotherapist */}
       <ProfileSection />
 
-      {/* 6 · Why choose Regain */}
-      <WhySection />
-
-      {/* 7 · Clinic photographs — shown only once genuine photos are supplied */}
+      {/* Clinic photographs — shown only once genuine photos are supplied */}
       {gallery.length > 0 && (
-        <section className="blockpad collection center" aria-labelledby="gallery-title">
+        <section className="gallerySec blockpad" id="clinic" aria-labelledby="gallery-title">
           <div className="wrap">
-            <div className="sectionHead" data-reveal>
-              <div className="kicker">Inside Regain</div>
-              <h2 id="gallery-title">Our <em>clinic</em></h2>
+            <div className="splitHead" data-reveal>
+              <div>
+                <div className="kicker">Inside the clinic</div>
+                <h2 id="gallery-title">A calm space to <em>recover</em></h2>
+              </div>
+              <p className="lead">Have a look around before your first visit.</p>
             </div>
             <Gallery photos={gallery} />
           </div>
         </section>
       )}
 
-      {/* 8 · Google reviews */}
+      {/* Google reviews */}
       <ReviewsSection />
 
-      {/* 9 · Appointment booking */}
-      <section className="booking blockpad" id="book" aria-labelledby="book-title">
-        <div className="wrap bookingGrid">
-          <div data-reveal>
-            <div className="kicker">Appointments</div>
-            <h2 id="book-title">Book your <em>visit</em></h2>
-            <p className="lead">Fill in a few details and send them to the clinic on WhatsApp in under a minute. The clinic will reply to confirm your appointment time.</p>
-            <div className="contactList">
-              <a className="contactRow" href={clinic.telHref} data-track="phone_click" data-loc="booking"><Phone /><span>{clinic.phoneDisplay}<small>Prefer to call? Tap to ring the clinic</small></span></a>
-              <a className="contactRow" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="booking"><WhatsApp size={22} /><span>Chat on WhatsApp<small>Quick questions welcome</small></span></a>
-              <div className="contactRow"><Clock /><span>{clinic.hours.display}<small>Clinic timings</small></span></div>
-            </div>
-          </div>
-          <AppointmentForm location="home_booking" />
-        </div>
-      </section>
-
-      {/* 10 · FAQs */}
-      <FaqList items={faqs.slice(0, 6)} />
-
-      {/* 11 · Map & contact */}
+      {/* Address, phone, live timings and map */}
       <LocationSection />
+
+      <FaqList items={faqs.slice(0, 6)} />
 
       <CtaBand />
     </>

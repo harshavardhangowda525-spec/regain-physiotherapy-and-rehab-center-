@@ -5,7 +5,7 @@ Built and maintained by Infinity Web & Apps.
 
 - Next.js 16 (App Router), React 19 and TypeScript. Plain CSS, with no UI framework.
 - Every page is pre-rendered as static HTML. There is no database or server code.
-- The appointment form opens WhatsApp (+91 97896 01588) with the patient's request ready to
+- The booking card in the homepage hero (and on /appointment) opens WhatsApp (+91 97896 01588) with the patient's request ready to
   send. Nothing is stored by the website.
 - Motion graphics are hand-built CSS/SVG and respect `prefers-reduced-motion`.
 

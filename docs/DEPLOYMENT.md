@@ -55,7 +55,7 @@ BASE_URL=http://localhost:3000 npm run test:e2e
 
 On the **preview** deployment, before promoting:
 
-1. On a phone, fill in the form and press **Continue on WhatsApp**. WhatsApp should open a
+1. On a phone, pick a treatment, day and time in the booking card, add a name and number, and press **Book on WhatsApp**. WhatsApp should open a
    chat with +91 97896 01588 containing the details. Send it, and confirm the clinic receives it.
 2. Repeat on a desktop. WhatsApp Web or the desktop app opens in a new tab.
 3. Check that the Call, WhatsApp and Directions links open correctly.

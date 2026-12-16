@@ -22,8 +22,8 @@ above are transferred.
 
 ## 2. How appointment requests arrive
 
-There is no admin panel or database. When a patient fills in the form and presses
-**Continue on WhatsApp**, WhatsApp opens with this message ready to send to
+There is no admin panel or database. When a patient picks a treatment, day and time in the
+booking card and presses **Book on WhatsApp**, WhatsApp opens with this message ready to send to
 +91 97896 01588:
 
 ```
@@ -51,7 +51,7 @@ Things to know:
 - The patient must press **send** in WhatsApp. If they don't, the clinic receives nothing.
   The page after the form says so and offers an “Open WhatsApp again” button.
 - The patient needs WhatsApp on their phone, or WhatsApp Web / desktop on a computer.
-  Patients without it can call the clinic; the number is shown next to the form.
+  Patients without it can call the clinic; Call buttons sit in the hero, header and mobile bar.
 - Keep WhatsApp chat backup turned on, on the clinic phone.
 
 ## 3. Updating content
@@ -60,7 +60,7 @@ All clinic facts live in plain TypeScript files. Edit, commit and push; Vercel r
 
 | What | File | Notes |
 |---|---|---|
-| Address, phone, timings, opening days, map coordinates, social links | `lib/site.ts` | `hours.days` and `geo` are `null` until verified. They are added to Google structured data only once filled in |
+| Address, phone, timings, opening days, map coordinates, social links | `lib/site.ts` | `hours.days` and `geo` are `null` until verified. They are added to Google structured data only once filled in. Setting `hours.days` also makes the live “Open now” status skip closed days |
 | Dr. Anandharaj's photo | put the file at `public/doctor/anandharaj.webp`, set `clinic.doctor.photo` in `lib/site.ts` | Genuine photo only. The monogram shows until then |
 | Clinic photo gallery | add `.webp` files to `public/clinic/`, list them in `lib/gallery.ts` | The gallery section appears automatically once at least one photo exists |
 | Google rating / review excerpts | `lib/reviews.ts` | Copy exact figures from the Google Business Profile with the date in `asOf`, and only reviews the clinic has approved for use |
@@ -94,8 +94,8 @@ Indexing is blocked until `NEXT_PUBLIC_ALLOW_INDEXING=true` is set on Production
 
 | Event | When |
 |---|---|
-| `generate_lead` | a valid form is completed and WhatsApp is opened (once per request). GA cannot see whether the patient then pressed send |
-| `appointment_form_start` | first interaction with the form |
+| `generate_lead` | a valid booking request is completed and WhatsApp is opened (once per request). GA cannot see whether the patient then pressed send |
+| `appointment_form_start` | first interaction with the booking card |
 | `appointment_cta_click` | any “Book an Appointment” button |
 | `phone_click` / `whatsapp_click` / `directions_click` | contact actions |
 | `service_view` | a treatment quick view or page is opened |
