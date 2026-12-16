@@ -11,10 +11,7 @@ Tick each item as it is transferred to accounts the **clinic** controls:
 - [ ] Domain registered in the clinic's name, with registrar login
 - [ ] DNS management access
 - [ ] Vercel project transferred to the clinic's Vercel team (or clinic added as Owner)
-- [ ] Database project (Neon / Supabase / Vercel Postgres) owned by the clinic
-- [ ] `/admin` username and password delivered privately; clinic changes the password
-      (generate a new hash, update `ADMIN_PASSWORD_HASH`, redeploy)
-- [ ] `SESSION_SECRET` regenerated after handover (this signs everyone out)
+- [ ] WhatsApp number in `lib/site.ts` confirmed as the clinic's own (currently +91 97896 01588)
 - [ ] Google Search Console property: clinic is **Owner**
 - [ ] Google Analytics 4 property: clinic is **Administrator**
 - [ ] Google Business Profile: clinic is the primary owner
@@ -23,21 +20,39 @@ Tick each item as it is transferred to accounts the **clinic** controls:
 Nothing in the site depends on Infinity Web & Apps' personal accounts once the items
 above are transferred.
 
-## 2. Managing appointment enquiries
+## 2. How appointment requests arrive
 
-1. Open `https://<domain>/admin` and sign in.
-2. Enquiries are listed newest first. Filter by status using the tabs:
-   **Pending → Contacted → Confirmed → Completed**, or **Cancelled**.
-3. Call or WhatsApp the patient, then update the status and add a short staff note
-   (for example “Confirmed for 5 pm”). Keep medical details out of notes.
-4. Delete an enquiry if the patient asks for it. Enquiries older than
-   `ENQUIRY_RETENTION_DAYS` (default 365) are removed automatically.
+There is no admin panel or database. When a patient fills in the form and presses
+**Continue on WhatsApp**, WhatsApp opens with this message ready to send to
++91 97896 01588:
 
-An enquiry is **not** a confirmed appointment. The website tells patients the clinic
-will call them to confirm.
+```
+Hello Regain Physiotherapy & Rehab, I would like to request a physiotherapy appointment.
 
-Security behaviour (for reference): sessions last 8 hours. Five wrong passwords lock
-logins from that network for 15 minutes. The admin area is never indexed or cached.
+*Name:* Ananya Rao
+*Mobile:* +91 98450 70171
+*Preferred date:* Wednesday, 16 December 2026
+*Preferred time:* 6:30 PM
+*Service:* Returning to sport
+*Message:* Evenings work best.
+
+Please confirm if this time is available. Thank you.
+```
+
+What clinic staff do:
+
+1. Reply in WhatsApp to confirm the time, or suggest another one. The request is **not** a
+   confirmed appointment until the clinic replies, and the website tells patients this.
+2. Optionally use WhatsApp labels (WhatsApp Business) such as *New*, *Confirmed* and
+   *Completed* to keep track.
+
+Things to know:
+
+- The patient must press **send** in WhatsApp. If they don't, the clinic receives nothing.
+  The page after the form says so and offers an “Open WhatsApp again” button.
+- The patient needs WhatsApp on their phone, or WhatsApp Web / desktop on a computer.
+  Patients without it can call the clinic; the number is shown next to the form.
+- Keep WhatsApp chat backup turned on, on the clinic phone.
 
 ## 3. Updating content
 
@@ -79,7 +94,7 @@ Indexing is blocked until `NEXT_PUBLIC_ALLOW_INDEXING=true` is set on Production
 
 | Event | When |
 |---|---|
-| `generate_lead` | an enquiry is **accepted by the server** (once per enquiry) |
+| `generate_lead` | a valid form is completed and WhatsApp is opened (once per request). GA cannot see whether the patient then pressed send |
 | `appointment_form_start` | first interaction with the form |
 | `appointment_cta_click` | any “Book an Appointment” button |
 | `phone_click` / `whatsapp_click` / `directions_click` | contact actions |
@@ -91,5 +106,6 @@ and any long digit sequence is dropped.
 
 ## 6. Backup & recovery
 
-See `DEPLOYMENT.md` §7–8. In short: Vercel Instant Rollback for the website, plus the
-database provider's point-in-time recovery or a `pg_dump` of `enquiries`, stored encrypted.
+See `DEPLOYMENT.md` §6–7. In short: Vercel Instant Rollback for the website. The site
+stores no patient data; appointment conversations are kept in the clinic's WhatsApp,
+so keep WhatsApp chat backup enabled.

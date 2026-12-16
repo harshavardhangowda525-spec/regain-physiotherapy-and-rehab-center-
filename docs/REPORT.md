@@ -1,6 +1,6 @@
 # Final development report — Regain Physiotherapy & Rehab
 
-Branch: `claude/inspiring-johnson-af5bg5` · Report date: 14 Dec 2026
+Branch: `claude/inspiring-johnson-af5bg5` · Report date: 16 Dec 2026 (revised: appointment requests now go to WhatsApp)
 
 **Status legend**
 - ✅ Completed and verified (tested in this build)
@@ -17,23 +17,29 @@ platform. It keeps the approved identity: white / teal / deep emerald, the grain
 flowing-line textures, and the typography.
 
 The upgrade adds:
-- A real appointment enquiry system: database, validation, spam protection and an admin dashboard.
+- An appointment form that checks the details, then opens WhatsApp with the request ready to send to the clinic (+91 97896 01588). Nothing is stored by the website, so there is no database to fill up, pay for or crash.
 - Local SEO for Parappana Agrahara: one page per service, structured data, sitemap.
 - Consent-gated GA4 conversion tracking.
 - A mobile action bar.
 - New hand-built motion graphics: an animated goniometer and limb in the hero, and per-service animated illustrations.
 
-All of it was tested locally against a real PostgreSQL database:
+All of it was tested locally:
 - 67/67 browser end-to-end checks pass.
-- 38/38 unit tests pass.
+- 30/30 unit tests pass.
 - Lint, typecheck and production build are clean.
+
+**Change of approach (16 Dec 2026, at the agency's request).** The first version saved
+enquiries to a PostgreSQL database and had an `/admin` dashboard. On review, the agency
+asked for requests to go straight to the clinic's WhatsApp and for nothing to be stored,
+so that database storage can never fill up or fail. The database, server API, admin
+area, login and related code have been removed. The whole site is now static.
 
 **Important context**
 - The repository contained only a README. The approved site exists only as a compiled
   Vite/React upload on Vercel, with no source code. Its HTML/CSS was inspected and its
-  design tokens and textures were ported exactly. The new site is built on Next.js
-  (static pages plus server API) because the brief needs a backend, server-side
-  validation and per-page SEO. A pure static Vite build cannot provide these.
+  design tokens and textures were ported exactly. The new site is built on Next.js,
+  exported as fully static pages, for per-page SEO (metadata, structured data, a page per
+  service) and fast loading.
 - Its illustrative images could not be retrieved from the deployment, and they were
   stock models. They have been replaced by original SVG motion art, not by other stock
   photos and not by any image of a person.
@@ -53,8 +59,8 @@ All of it was tested locally against a real PostgreSQL database:
 | Physiotherapist | Home section plus a `/dr-anandharaj` page. Only “BPT” is stated. A monogram stands in for the photo | ✅ / 📋 photo |
 | Gallery | Lightbox with keyboard, swipe and zoom, by category. It appears automatically once genuine photos are added | ✅ code / 📋 photos |
 | Reviews | Links to read and leave Google reviews. No fabricated reviews, rating or review schema | ✅ |
-| Appointment form | Name, mobile, date, time slot (08:00–21:30), service, optional message, consent. Real-time validation (Indian mobile numbers; no past dates or times; ≤ 90 days ahead; clinic hours). Loading state, double-submit guard, idempotent retries, exact success message shown only after the server accepts. `?service=` preselect | ✅ |
-| Admin | `/admin`: login, status tabs (Pending / Contacted / Confirmed / Completed / Cancelled), staff notes, delete, automatic retention purge | ✅ |
+| Appointment form → WhatsApp | Name, mobile, date, time slot (08:00–21:30), service, optional message. Real-time validation (Indian mobile numbers; no past dates or times; ≤ 90 days ahead; clinic hours). **Continue on WhatsApp** opens `wa.me/919789601588` with a neatly formatted message containing all the details. A follow-up screen offers “Open WhatsApp again” and Call. `?service=` preselect | ✅ |
+| Admin dashboard / database | Removed at the agency's request. Requests are managed in the clinic's WhatsApp | — |
 | Map | Click-to-load Google map, built from the name and address. No guessed coordinates | ✅ |
 | Mobile | Sticky Book / Call / WhatsApp bar (hidden while typing). Tested at 320–1920 px. Touch targets ≥ 44 px | ✅ |
 | Extra pages | Treatments index, About, Appointment, Contact, FAQs, First visit checklist, Privacy policy, custom 404 | ✅ |
@@ -65,27 +71,33 @@ All of it was tested locally against a real PostgreSQL database:
 The original repository held only `README.md`, so every application file is new:
 
 - `app/`: root layout, `(site)` pages (home, about, appointment, contact,
-  dr-anandharaj, faqs, first-visit, privacy, treatments, treatments/[slug]), admin, APIs,
+  dr-anandharaj, faqs, first-visit, privacy, treatments, treatments/[slug]),
   `not-found`, `sitemap`, `robots`, `opengraph-image`, `icon.svg`, `globals.css`
 - `components/`: Header, Footer, ActionBar, AppointmentForm, ServiceGrid, ServiceArt,
   MotionArt, Gallery, MapEmbed, Consent, Interactions, Sections, JsonLd, Icons, Logo
-- `lib/`: site, services, faqs, gallery, reviews, validation, db, session, password,
-  admin-guard, analytics, schema
-- `db/schema.sql`, `proxy.ts`, `next.config.ts`, `scripts/` (migrate, hash-password, e2e),
-  `tests/`, `docs/`, config files, `README.md` (updated)
+- `lib/`: site, services, faqs, gallery, reviews, validation (including the WhatsApp
+  message builder), analytics, schema
+- `next.config.ts`, `scripts/e2e.mjs`, `tests/`, `docs/`, config files, `README.md` (updated)
 
 ## 4. Appointment system status
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Server-side validation (shared with client) | ✅ | Invalid fields → 422 with messages; unit tests |
-| Database persistence (PostgreSQL) | ✅ locally / 🟡 production | Inserts verified against local Postgres 16. Production needs `DATABASE_URL` |
-| No fake success | ✅ | Success shown only on a `2xx` response with `ok:true`. With no database the server returns 503 and the form offers Call / WhatsApp |
-| Duplicate prevention | ✅ | Double-click sends 1 request. Same request retried → 200 (no new row). Same phone + date within 30 min → 409 |
-| Rate limiting | ✅ | 4 accepted then 429 per network. Stored as a salted IP hash, never the raw IP |
-| Spam protection | ✅ | Honeypot field and a minimum fill time. Origin check (cross-site → 403), JSON-only, 4 KB body cap |
-| Admin management | ✅ | Login, status change persisted, invalid status → 422, cross-site PATCH → 403, forged cookie → 401, brute force → 429 after 5 failures |
-| Notification to clinic (email/WhatsApp) on new enquiry | ⛔ not built | No email or WhatsApp Business API account was provided. Staff check `/admin`. Can be added once the clinic chooses a channel |
+| Form validation (Indian mobile, no past dates/times, clinic hours) | ✅ | Unit tests; e2e checks errors, focus and real-time phone validation |
+| Opens WhatsApp to the clinic number with all details | ✅ | e2e: opened URL is `wa.me/919789601588`, and the message contains name, mobile, date, time, service and message |
+| Nothing stored or sent to any server | ✅ | e2e: no POST or other request carrying the details during submission. No database or API exists in the build |
+| Success message | ✅ | “Thank you for contacting Regain Physiotherapy & Rehab. Press send in WhatsApp and our clinic will reply shortly to confirm your appointment.” This is reworded from the brief's text, because the website cannot know whether the patient pressed send |
+| Lead counted once | ✅ | `generate_lead` fires once per distinct request, not again on reload |
+| Real delivery to the clinic's WhatsApp | 🟡 | Needs a test on a real phone (WhatsApp is not reachable from this environment) |
+
+**Trade-offs of the WhatsApp approach (for the clinic to know):**
+- A request reaches the clinic only if the patient presses **send** in WhatsApp. The
+  follow-up screen reminds them and offers “Open WhatsApp again”.
+- Patients without WhatsApp must call; the number is shown beside the form.
+- No server-side spam protection or rate limiting is needed, because spam would arrive as
+  ordinary WhatsApp messages, which the clinic can block or report.
+- The admin statuses requested in the brief (pending / contacted / confirmed / completed /
+  cancelled) are not part of the site. WhatsApp Business labels can serve the same purpose.
 
 ## 5. Local SEO improvements
 
@@ -110,7 +122,7 @@ Events verified in the browser test:
 - `phone_click`
 - `service_view`
 - `appointment_form_start`
-- `generate_lead`: fired exactly once, and not again on reload
+- `generate_lead`: fired exactly once when WhatsApp is opened, and not again on reload. GA cannot see whether the patient then pressed send
 - `appointment_cta_click`, `whatsapp_click`, `directions_click`: share the same delegated mechanism
 
 No PII reached `dataLayer` in the tests.
@@ -124,19 +136,16 @@ The site supports HTML-tag verification through `NEXT_PUBLIC_GSC_VERIFICATION`, 
 sitemap is ready. **Verification and indexing have not been done and are not claimed.** They
 need the final domain and the clinic's Google account (steps in `HANDOVER.md` §4).
 
-## 8. Security improvements — ✅ (verified with curl and the browser)
+## 8. Security & privacy — ✅
 
 - **Response headers:** CSP, HSTS, `X-Frame-Options: DENY`, nosniff, Referrer-Policy,
   Permissions-Policy, no `X-Powered-By`.
-- **Admin access:** `/admin` and the admin APIs are protected by middleware and checked again in
-  each handler. HMAC-signed, HttpOnly, Secure, SameSite=Strict session cookie (8 h).
-  scrypt password hash. Login lockout.
-- **Injection protection:** every query is parameterised, and database CHECK constraints are
-  a second line of defence.
-- **Secrets:** none in frontend code. The database is reachable only from the server, with
-  no public tables or APIs.
-- **Logs and analytics:** errors are logged without PII, and nothing sensitive goes into URLs or analytics.
-- **Retention and privacy:** automatic retention purge, a privacy policy and an explicit consent checkbox.
+- **No patient data held:** there is no database, API, admin login or secret anywhere in the
+  project, so there is nothing to breach. Appointment details exist only in the visitor's
+  browser until they choose to send them on WhatsApp.
+- **Analytics:** consent-gated, and parameters are whitelisted so names, numbers,
+  messages and dates never reach GA (verified in e2e).
+- **Privacy policy:** updated to describe the WhatsApp hand-off.
 - **HTTPS:** 🟡 provided by Vercel; confirm on the live domain.
 
 ## 9. Actual performance results
@@ -174,10 +183,9 @@ Notes:
 |---|---|
 | ESLint | ✅ 0 errors / 0 warnings |
 | TypeScript | ✅ clean |
-| Unit tests (Vitest): validation, phone normalisation, sessions | ✅ 38/38 |
-| Production build | ✅ all public pages static |
-| End-to-end (Playwright/Chromium, real Postgres) | ✅ 67/67 |
-| API and admin security (curl) | ✅ all cases listed in §4 and §8 |
+| Unit tests (Vitest): validation, phone normalisation, WhatsApp message format | ✅ 30/30 |
+| Production build | ✅ every route static; no server code |
+| End-to-end (Playwright/Chromium) | ✅ 67/67 |
 
 The end-to-end suite covers:
 - SEO and metadata
@@ -186,14 +194,13 @@ The end-to-end suite covers:
 - Consent gating
 - Analytics events and PII leakage
 - Service modals: open, Esc, focus return
-- The full form flow, including double-submit
+- The full form flow: validation, WhatsApp hand-off (number and message), nothing sent to any server
 - All 6 service pages and a broken-link crawl
 - 404, sitemap and robots
 - Legacy redirects
 - No horizontal overflow at 320 / 375 / 414 / 768 / 1024 / 1280 / 1920 px
 - Mobile action bar and touch targets
 - Reduced motion and no-JavaScript rendering
-- Admin login and status change
 - No console or CSP errors
 
 **Not tested (🟡):** Safari, iOS Safari, Firefox, Edge and real Android devices. Only
@@ -217,7 +224,6 @@ on a real iPhone and Android phone during preview review.
 | Account | Needed for |
 |---|---|
 | Vercel (clinic-owned team, or Owner role) | Framework preset change, env vars, preview and production deploys |
-| PostgreSQL provider (Neon / Supabase / Vercel Postgres) | Creating the database and `DATABASE_URL` |
 | Domain registrar / DNS | Pointing the domain to Vercel |
 | Google Search Console (Owner) | Verification and sitemap |
 | Google Analytics 4 (Administrator) | Measurement ID and key event |
@@ -231,26 +237,25 @@ on a real iPhone and Android phone during preview review.
 - **No preview deployment was created.** The existing Vercel project
   (`regain-physiotherapy-rehab`) is not connected to Git, so pushing does not trigger a preview.
   Its framework preset is “Other”, from the static Vite upload. A working Next.js preview
-  needs the project settings changed and a database URL and admin secrets added. Those are
-  owner decisions, so they were not done unilaterally.
+  needs that setting changed (or the repository connected), which is an owner decision.
+  No database or secrets are needed any more.
 - **Production is untouched.** The approved site is still live at `regain-physiotherapy-rehab.vercel.app`.
-- Next steps (`DEPLOYMENT.md`): create the database and run the migration → set env vars
-  (Preview) → set the preset to Next.js or connect the repo → deploy a preview → test a real
-  enquiry → client approval → production.
+- Next steps (`DEPLOYMENT.md`): set the preset to Next.js or connect the repo → deploy a
+  preview → send a test request from a real phone → client approval → production.
 
 ## 14. Ownership handover checklist
 
-See `docs/HANDOVER.md` §1. The repository, Vercel, database, domain/DNS, Search Console,
-GA4, Business Profile and admin credentials all transfer to clinic-owned accounts.
-Secrets are rotated after handover. Six months of complimentary maintenance is preserved.
+See `docs/HANDOVER.md` §1. The repository, Vercel, domain/DNS, Search Console, GA4 and
+Business Profile all transfer to clinic-owned accounts. The site has no admin credentials
+or secrets to hand over. Six months of complimentary maintenance is preserved.
 
 ## 15. Remaining issues
 
 | Issue | Severity | Status |
 |---|---|---|
-| Not yet deployed to a preview; production verification items (HTTPS, live enquiry, GA, GSC) outstanding | High (process) | 🟡 needs owner action |
+| Not yet deployed to a preview; production verification items (HTTPS, real WhatsApp request, GA, GSC) outstanding | High (process) | 🟡 needs owner action |
 | Mobile LCP 2.6–2.9 s in Lighthouse's simulated estimate (2.0 s under real throttling) | Low | 🟡 re-measure on Vercel |
-| No new-enquiry notification to clinic staff | Medium | 📋 choose email / WhatsApp channel |
+| Requests arrive only if the patient presses send in WhatsApp; no admin status tracking | Low | By design (agency decision) |
 | Non-Chromium browsers not tested | Medium | 🟡 manual check on preview |
 | 2 services, photos, reviews, opening days, geo, Place ID, domain | — | 📋 client assets |
 | Original Vite source code unavailable; rebuilt on Next.js | Info | Approved design preserved; tokens and textures ported exactly |

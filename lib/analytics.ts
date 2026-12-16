@@ -46,10 +46,10 @@ export function track(name: EventName, params: Record<string, string | undefined
   window.gtag('event', name, safe)
 }
 
-/** Fires generate_lead at most once per enquiry id (guards against re-renders, retries and refreshes). */
-export function trackLeadOnce(enquiryId: string, params: Record<string, string>) {
+/** Fires generate_lead (WhatsApp hand-off) at most once per distinct request, so repeat taps are not double-counted. */
+export function trackLeadOnce(requestKey: string, params: Record<string, string>) {
   try {
-    const key = `regain-lead-${enquiryId}`
+    const key = `regain-lead-${requestKey}`
     if (sessionStorage.getItem(key)) return
     sessionStorage.setItem(key, '1')
   } catch {}

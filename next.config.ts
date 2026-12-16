@@ -32,8 +32,6 @@ const nextConfig: NextConfig = {
   async headers() {
     const headers: { source: string; headers: { key: string; value: string }[] }[] = [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
-      { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }, { key: 'Cache-Control', value: 'no-store' }] },
     ]
     if (process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'true') {
       headers.push({ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] })

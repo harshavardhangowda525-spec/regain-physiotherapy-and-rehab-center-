@@ -1,6 +1,6 @@
 /**
- * Appointment enquiry validation — shared by the browser (real-time feedback)
- * and the server (authoritative). Pure functions, no dependencies.
+ * Appointment request validation and the WhatsApp message it produces.
+ * Runs entirely in the browser — the website stores nothing. Pure functions.
  */
 import { clinic } from './site'
 import { serviceOptions } from './services'
@@ -16,7 +16,6 @@ export type EnquiryInput = {
   time: string
   service: string
   message: string
-  consent: boolean
 }
 
 export type FieldErrors = Partial<Record<keyof EnquiryInput, string>>
@@ -56,7 +55,7 @@ export function normalisePhone(raw: string): string | null {
   return /^[6-9]\d{9}$/.test(digits) ? digits : null
 }
 
-/** Strip control characters and collapse whitespace; keeps text safe for storage/display. */
+/** Strip control characters and collapse whitespace so the WhatsApp message stays tidy. */
 export function cleanText(raw: unknown, max: number, multiline = false): string {
   let s = typeof raw === 'string' ? raw : ''
   s = s.replace(/\r\n?/g, '\n')
@@ -102,13 +101,10 @@ export function validateField<K extends keyof EnquiryInput>(field: K, input: Enq
     case 'message':
       if (input.message.length > LIMITS.message) return `Please keep the message under ${LIMITS.message} characters.`
       return
-    case 'consent':
-      if (input.consent !== true) return 'Please agree so the clinic can contact you about this appointment.'
-      return
   }
 }
 
-export const FIELDS: (keyof EnquiryInput)[] = ['name', 'phone', 'date', 'time', 'service', 'message', 'consent']
+export const FIELDS: (keyof EnquiryInput)[] = ['name', 'phone', 'date', 'time', 'service', 'message']
 
 export function validateEnquiry(input: EnquiryInput, now: Date = new Date()): FieldErrors {
   const errors: FieldErrors = {}
@@ -119,15 +115,29 @@ export function validateEnquiry(input: EnquiryInput, now: Date = new Date()): Fi
   return errors
 }
 
-/** Coerce an untrusted request body into an EnquiryInput (server side). */
-export function parseEnquiry(body: Record<string, unknown>): EnquiryInput {
-  return {
-    name: cleanText(body.name, LIMITS.name + 10),
-    phone: cleanText(body.phone, 20),
-    date: cleanText(body.date, 10),
-    time: cleanText(body.time, 5),
-    service: cleanText(body.service, 80),
-    message: cleanText(body.message, LIMITS.message + 10, true),
-    consent: body.consent === true,
-  }
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+const formatTime = (hhmm: string) => {
+  const m = toMinutes(hhmm)
+  const h = Math.floor(m / 60)
+  return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+/** The text pre-filled in WhatsApp. Plain text only; WhatsApp renders *bold*. */
+export function appointmentMessage(input: EnquiryInput): string {
+  const phone = normalisePhone(input.phone)
+  const message = cleanText(input.message, LIMITS.message, true)
+  const lines = [
+    `Hello ${clinic.name}, I would like to request a physiotherapy appointment.`,
+    '',
+    `*Name:* ${cleanText(input.name, LIMITS.name)}`,
+    `*Mobile:* ${phone ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` : cleanText(input.phone, 20)}`,
+    `*Preferred date:* ${formatDate(input.date)}`,
+    `*Preferred time:* ${formatTime(input.time)}`,
+    `*Service:* ${cleanText(input.service, 80)}`,
+  ]
+  if (message) lines.push(`*Message:* ${message}`)
+  lines.push('', 'Please confirm if this time is available. Thank you.')
+  return lines.join('\n')
 }

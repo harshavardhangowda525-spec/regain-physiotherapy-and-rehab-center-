@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, cleanText, nowInIndia, normalisePhone, parseEnquiry, validateEnquiry, type EnquiryInput } from '@/lib/validation'
+import { addDays, appointmentMessage, cleanText, nowInIndia, normalisePhone, validateEnquiry, type EnquiryInput } from '@/lib/validation'
 
 // Fixed clock: 14 Dec 2026, 10:00 IST (04:30 UTC)
 const NOW = new Date('2026-12-14T04:30:00Z')
-const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '10:30', service: 'Back and neck movement', message: '', consent: true }
+const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '10:30', service: 'Back and neck movement', message: '' }
 
 describe('nowInIndia', () => {
   it('converts to IST', () => {
@@ -40,18 +40,31 @@ describe('validateEnquiry', () => {
   it('rejects a time that has passed today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '10:00' }, NOW).time).toBeTruthy())
   it('accepts a later time today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '11:00' }, NOW).time).toBeUndefined())
   it('rejects unknown services', () => expect(validateEnquiry({ ...ok, service: 'Acupuncture' }, NOW).service).toBeTruthy())
-  it('requires consent', () => expect(validateEnquiry({ ...ok, consent: false }, NOW).consent).toBeTruthy())
   it('limits message length', () => expect(validateEnquiry({ ...ok, message: 'x'.repeat(501) }, NOW).message).toBeTruthy())
 })
 
-describe('parseEnquiry / cleanText', () => {
-  it('only accepts boolean true for consent', () => {
-    expect(parseEnquiry({ consent: 'true' }).consent).toBe(false)
-    expect(parseEnquiry({ consent: true }).consent).toBe(true)
-  })
-  it('coerces non-strings to empty', () => expect(parseEnquiry({ name: { $ne: 1 } }).name).toBe(''))
+describe('cleanText', () => {
+  it('coerces non-strings to empty', () => expect(cleanText({ $ne: 1 }, 50)).toBe(''))
   it('strips control characters and collapses whitespace', () => {
     expect(cleanText('a\u0000b   c\n\nd', 50)).toBe('ab c d')
     expect(cleanText('line1\n\n\n\nline2', 50, true)).toBe('line1\n\nline2')
   })
+})
+
+describe('appointmentMessage (WhatsApp text)', () => {
+  const msg = appointmentMessage({ ...ok, phone: '+91 98765-43210', message: 'Knee pain\n\n\n\nafter running' })
+  it('includes every detail, formatted for people', () => {
+    expect(msg).toContain('*Name:* Priya Sharma')
+    expect(msg).toContain('*Mobile:* +91 98765 43210')
+    expect(msg).toContain('*Preferred date:* Tuesday, 15 December 2026')
+    expect(msg).toContain('*Preferred time:* 10:30 AM')
+    expect(msg).toContain('*Service:* Back and neck movement')
+    expect(msg).toContain('*Message:* Knee pain\n\nafter running')
+  })
+  it('formats evening times and omits an empty message', () => {
+    const m = appointmentMessage({ ...ok, time: '21:30' })
+    expect(m).toContain('9:30 PM')
+    expect(m).not.toContain('*Message:*')
+  })
+  it('starts with a greeting to the clinic', () => expect(msg.startsWith('Hello Regain Physiotherapy & Rehab')).toBe(true))
 })

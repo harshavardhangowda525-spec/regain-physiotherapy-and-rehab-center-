@@ -79,7 +79,7 @@ export default function HomePage() {
           <div className="stripItem"><Award /><div><b>Qualified physiotherapist</b><span>{clinic.doctor.name}, {clinic.doctor.qualification}</span></div></div>
           <div className="stripItem"><Heart /><div><b>Personalised care</b><span>Plans built around your goals</span></div></div>
           <div className="stripItem"><MapPin /><div><b>Easy to reach</b><span><a href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="strip">1st Main Road, Sai Sree Layout</a></span></div></div>
-          <div className="stripItem"><Shield /><div><b>Privacy respected</b><span>Enquiries stored securely</span></div></div>
+          <div className="stripItem"><Shield /><div><b>Privacy respected</b><span>Requests go straight to the clinic</span></div></div>
         </div>
       </section>
 
@@ -139,7 +139,7 @@ export default function HomePage() {
           <div data-reveal>
             <div className="kicker">Appointments</div>
             <h2 id="book-title">Book your <em>visit</em></h2>
-            <p className="lead">Send an enquiry in under a minute. The clinic will contact you to confirm your appointment time.</p>
+            <p className="lead">Fill in a few details and send them to the clinic on WhatsApp in under a minute. The clinic will reply to confirm your appointment time.</p>
             <div className="contactList">
               <a className="contactRow" href={clinic.telHref} data-track="phone_click" data-loc="booking"><Phone /><span>{clinic.phoneDisplay}<small>Prefer to call? Tap to ring the clinic</small></span></a>
               <a className="contactRow" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="booking"><WhatsApp size={22} /><span>Chat on WhatsApp<small>Quick questions welcome</small></span></a>

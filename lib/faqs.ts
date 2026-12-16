@@ -4,11 +4,11 @@ import type { Faq } from './services'
 export const faqs: Faq[] = [
   {
     q: 'How do I request an appointment?',
-    a: `Use the appointment form on this website, call ${clinic.phoneDisplay} or send a WhatsApp message. The clinic will contact you to confirm a time.`,
+    a: `Fill in the appointment form on this website and it will open WhatsApp with your request ready to send, or call ${clinic.phoneDisplay}. The clinic will reply to confirm a time.`,
   },
   {
     q: 'Is my appointment confirmed when I submit the form?',
-    a: 'Submitting the form sends an appointment enquiry. Your appointment is confirmed only when the clinic contacts you.',
+    a: 'The form opens WhatsApp with your appointment request ready to send to the clinic. Your appointment is confirmed only when the clinic replies.',
   },
   {
     q: 'What are the clinic timings?',

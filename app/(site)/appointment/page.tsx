@@ -29,7 +29,7 @@ export default function AppointmentPage() {
               <div className="contactRow"><MapPin /><span>{clinic.fullAddress}</span></div>
               <div className="contactRow"><Clock /><span>{clinic.hours.display}<small>Clinic timings</small></span></div>
             </div>
-            <p className="note" style={{ marginTop: 18 }}>Your appointment is confirmed only when the clinic contacts you.</p>
+            <p className="note" style={{ marginTop: 18 }}>Your appointment is confirmed only when the clinic replies to you.</p>
           </div>
         </div>
       </section>

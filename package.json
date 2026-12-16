@@ -2,7 +2,7 @@
   "name": "regain-physiotherapy-rehab",
   "version": "2.0.0",
   "private": true,
-  "description": "Regain Physiotherapy & Rehab — patient-focused clinic website with appointment enquiries.",
+  "description": "Regain Physiotherapy & Rehab \u2014 patient-focused clinic website with WhatsApp appointment requests.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,16 +10,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "node scripts/e2e.mjs",
-    "db:migrate": "node scripts/migrate.mjs",
-    "hash-password": "node scripts/hash-password.mjs"
+    "test:e2e": "node scripts/e2e.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "next": "^16.5.1",
-    "postgres": "^3.4.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

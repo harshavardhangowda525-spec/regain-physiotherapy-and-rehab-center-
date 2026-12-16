@@ -1,5 +1,5 @@
 // End-to-end checks against a running production build.
-// Usage: BASE_URL=http://localhost:3100 ADMIN_USER=clinic ADMIN_PASS=... node scripts/e2e.mjs
+// Usage: BASE_URL=http://localhost:3100 node scripts/e2e.mjs
 // Requires Playwright + Chromium (pre-installed in the CI/dev container).
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -22,6 +22,8 @@ page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()))
 page.on('pageerror', (e) => consoleErrors.push(String(e)))
 // Sandbox has no Google access: stub gtag.js so consent → load path runs deterministically.
 await ctx.route('https://www.googletagmanager.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '/* gtag stub */' }))
+// WhatsApp is the hand-off target: stub it so the opened URL can be inspected offline.
+await ctx.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp stub</title>' }))
 
 /* ── Homepage SEO & structure ── */
 await page.goto(BASE + '/', { waitUntil: 'networkidle' })
@@ -77,9 +79,9 @@ check('Map iframe loads on click', (await page.locator('iframe[src*="google.com/
 await page.goto(BASE + '/appointment?service=sports', { waitUntil: 'networkidle' })
 check('?service= preselects service', (await page.locator('select[name=service]').inputValue()) === 'Returning to sport')
 await page.waitForTimeout(400)
-await page.getByRole('button', { name: /Send appointment enquiry/ }).click()
+await page.getByRole('button', { name: /Continue on WhatsApp/ }).click()
 const errCount = await page.locator('.err').count()
-check('Empty submit shows field errors', errCount >= 5, String(errCount))
+check('Empty submit shows field errors', errCount >= 4, String(errCount))
 check('Focus moves to first invalid field', await page.evaluate(() => document.activeElement?.getAttribute('name') === 'name'))
 check('Past dates blocked by min attr', !!(await page.locator('input[name=date]').getAttribute('min')))
 await page.fill('input[name=phone]', '12345')
@@ -94,16 +96,26 @@ const tomorrow = await page.evaluate(() => { const d = new Date(Date.now() + 2 *
 await page.fill('input[name=date]', tomorrow)
 await page.selectOption('select[name=time]', '18:30')
 await page.fill('textarea[name=message]', 'Evenings work best.')
-await page.check('input[name=consent]')
-await page.waitForTimeout(2600) // human-like fill time (bot guard is 2.5s)
-let posts = 0
-page.on('request', (r) => r.url().endsWith('/api/enquiries') && r.method() === 'POST' && posts++)
-const btn = page.getByRole('button', { name: /Send appointment enquiry/ })
-await btn.dblclick() // duplicate submission attempt
+const sent = []
+page.on('request', (r) => { if (!r.url().startsWith('https://wa.me/') && (r.method() !== 'GET' || r.url().includes(phone))) sent.push(r.method() + ' ' + r.url()) })
+const btn = page.getByRole('button', { name: /Continue on WhatsApp/ })
+const popupP = ctx.waitForEvent('page', { timeout: 8000 })
+await btn.click()
+const popup = await popupP
+await popup.waitForLoadState('domcontentloaded')
+const waUrl = new URL(popup.url())
+const waText = waUrl.searchParams.get('text') || ''
+check('Opens WhatsApp to the clinic number', waUrl.host === 'wa.me' && waUrl.pathname === '/919789601588', waUrl.origin + waUrl.pathname)
+check('WhatsApp message carries the appointment details',
+  waText.includes(`*Name:* ${patient}`) && waText.includes(`*Mobile:* +91 ${phone.slice(0, 5)} ${phone.slice(5)}`) &&
+  waText.includes('*Preferred time:* 6:30 PM') && waText.includes('*Service:* Returning to sport') && waText.includes('*Message:* Evenings work best.') && waText.includes('*Preferred date:*'),
+  JSON.stringify(waText))
+await popup.close()
 await page.locator('.success').waitFor({ timeout: 8000 })
 const successText = await page.locator('.success .lead').innerText()
-check('Exact success message', successText === 'Thank you for contacting Regain Physiotherapy & Rehab. Our clinic will contact you shortly to confirm your appointment.')
-check('Double-click sent one request', posts === 1, `${posts} POSTs`)
+check('Success message after hand-off', successText === 'Thank you for contacting Regain Physiotherapy & Rehab. Press send in WhatsApp and our clinic will reply shortly to confirm your appointment.')
+check('Nothing sent to any server (no database)', sent.length === 0, sent.join(' | '))
+check('Retry link reopens the same WhatsApp message', (await page.locator('.success a', { hasText: 'Open WhatsApp again' }).getAttribute('href')) === popup.url())
 await page.screenshot({ path: `${SHOTS}/appointment-success.png`, fullPage: false })
 const ev = await events()
 const leads = ev.filter((e) => e.name === 'generate_lead')
@@ -139,7 +151,7 @@ while (queue.length) {
   if (!res || res.status() >= 400) broken.push(`${p} → ${res?.status()}`)
   for (const href of await page.$$eval('a[href^="/"]', (as) => as.map((a) => a.getAttribute('href')))) {
     const clean = href.split('#')[0].split('?')[0]
-    if (clean && !seen.has(clean) && !clean.startsWith('/admin')) {
+    if (clean && !seen.has(clean)) {
       seen.add(clean)
       queue.push(clean)
     }
@@ -196,26 +208,6 @@ const np = await nojs.newPage()
 await np.goto(BASE + '/')
 check('Content visible without JavaScript', (await np.locator('.tileTitle').count()) === 6 && (await np.locator('h1').isVisible()))
 await nojs.close()
-
-/* ── Admin ── */
-if (process.env.ADMIN_PASS) {
-  const a = await browser.newContext()
-  const ap = await a.newPage()
-  await ap.goto(BASE + '/admin')
-  check('Admin redirects to login', ap.url().endsWith('/admin/login'))
-  await ap.fill('input[name=username]', process.env.ADMIN_USER || 'clinic')
-  await ap.fill('input[name=password]', process.env.ADMIN_PASS)
-  await ap.getByRole('button', { name: 'Sign in' }).click()
-  await ap.waitForURL(BASE + '/admin')
-  const row = ap.locator('tr', { hasText: patient })
-  check('New enquiry visible in admin', (await row.count()) === 1)
-  await row.locator('select').selectOption('contacted')
-  await ap.waitForTimeout(800)
-  await ap.goto(BASE + '/admin?status=contacted')
-  check('Status change persisted', (await ap.locator('tr', { hasText: patient }).count()) === 1)
-  await ap.screenshot({ path: `${SHOTS}/admin.png` })
-  await a.close()
-}
 
 check('No console / CSP errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))
 await browser.close()
