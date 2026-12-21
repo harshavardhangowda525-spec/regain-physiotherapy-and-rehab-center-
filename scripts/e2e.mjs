@@ -53,6 +53,21 @@ check('Directions link', (await page.locator('a[href^="https://www.google.com/ma
 check('Map not loaded before click', (await page.locator('iframe').count()) === 0)
 await page.screenshot({ path: `${SHOTS}/home-desktop.png` })
 
+/* ── Client feedback, 21 Dec 2026 ── */
+check('Runner logo in header + footer', (await page.locator('.siteHeader img.logoMark').count()) === 1 && (await page.locator('.siteFooter img.logoMark').count()) === 1)
+check('Free consultation pill above the H1', (await page.locator('.hero .pill.offer').innerText()).includes('Free physiotherapy consultation'))
+check('Free consultation in the CTA band', (await page.locator('.ctaOffer').innerText()).includes('Free physiotherapy consultation'))
+check('Hero doctor fact: senior physiotherapist · 9 yrs', (await page.locator('.facts').innerText()).includes('Senior physiotherapist · 9 yrs experience'))
+const addr = page.locator('.fact.addr a')
+check('Hero address card shows the full address and opens directions', (await addr.innerText()).includes('66, 1st Main Road, Sai Sree Layout, Parappana Agrahara, Bengaluru, Karnataka – 560100') && (await addr.getAttribute('href')).startsWith('https://www.google.com/maps/dir/') && (await addr.getAttribute('data-loc')) === 'hero_fact')
+check('Treatments heading without the place name', (await page.locator('#services-title').innerText()).replace(/\s+/g, ' ').trim() === 'Physiotherapy services')
+const cards = await page.locator('#treatments .svc:not(.ctaCard) h3').allInnerTexts()
+check('Nine service cards in the client’s order', cards.join('|') === 'Joints Pain Management|Post Surgical Rehabilitation|Sports Injury|Returning to Sport|Neuro Rehabilitation|Paediatric Physiotherapy|Geriatric Physiotherapy|Muscular Physiotherapy|Home Care Physiotherapy', cards.join(' | '))
+check('Eight cards have photos with alt text', (await page.locator('#treatments .svc img.svcPhoto[alt]:not([alt=""])').count()) === 8)
+check('Client bio on the homepage', (await page.locator('#doctor .lead').innerText()).includes('He has served in Coimbatore and Palani in Tamil Nadu, and Dehradun and Mussoorie in Uttarakhand.'))
+check('9 years’ experience credential', (await page.locator('#doctor .creds').innerText()).includes('9 years’ experience'))
+check('Old service names gone', !/Back and neck movement|Shoulder and joint movement|Everyday mobility|Strength training/.test(await page.locator('body').innerText()) && !(await page.locator('h3, .siteFooter a, .opt', { hasText: /^After surgery$/ }).count()))
+
 /* ── Consent + analytics privacy ── */
 check('Consent banner shown', await page.locator('.consentBar').isVisible())
 check('GA not loaded before consent', (await page.locator('script#ga4').count()) === 0)
@@ -78,8 +93,15 @@ await page.getByRole('button', { name: 'Show live map' }).click()
 check('Map iframe loads on click', (await page.locator('iframe[src*="google.com/maps"]').count()) === 1)
 
 /* ── Appointment form ── */
+await page.goto(BASE + '/appointment', { waitUntil: 'networkidle' })
+const chips = await page.locator('.opts[aria-label=Treatment] .opt').allInnerTexts()
+check('Booking chips: nine services, then “Not sure / general” last', chips.length === 10 && chips.at(-1) === 'Not sure / general' && chips[0] === 'Joints Pain Management', chips.join(' | '))
+check('“Not sure / general” selected by default', (await page.locator('.opts[aria-label=Treatment] .opt[aria-checked=true]').innerText()) === 'Not sure / general')
 await page.goto(BASE + '/appointment?service=sports', { waitUntil: 'networkidle' })
-check('?service= preselects service', (await page.locator('.opts[aria-label=Treatment] .opt[aria-checked=true]').innerText()) === 'Returning to sport')
+check('Old ?service= slug still preselects', (await page.locator('.opts[aria-label=Treatment] .opt[aria-checked=true]').innerText()) === 'Returning to Sport')
+await page.goto(BASE + '/appointment?service=returning-to-sport', { waitUntil: 'networkidle' })
+check('?service= preselects service', (await page.locator('.opts[aria-label=Treatment] .opt[aria-checked=true]').innerText()) === 'Returning to Sport')
+check('Free consultation on booking card + page intro', (await page.locator('.bookOffer').innerText()).includes('Free physiotherapy consultation') && (await page.locator('.banner .lead').innerText()).startsWith('Free physiotherapy consultation'))
 await page.waitForTimeout(400)
 await page.getByRole('button', { name: /Book on WhatsApp/ }).click()
 const errCount = await page.locator('.bookCard .err').count()
@@ -112,7 +134,7 @@ const waText = waUrl.searchParams.get('text') || ''
 check('Opens WhatsApp to the clinic number', waUrl.host === 'wa.me' && waUrl.pathname === '/919789601588', waUrl.origin + waUrl.pathname)
 check('WhatsApp message carries the appointment details',
   waText.includes(`*Name:* ${patient}`) && waText.includes(`*Mobile:* +91 ${phone.slice(0, 5)} ${phone.slice(5)}`) &&
-  waText.includes('*Preferred time:* 6:30 PM') && waText.includes('*Service:* Returning to sport') && waText.includes('*Message:* Evenings work best.') && waText.includes('*Preferred date:*'),
+  waText.includes('*Preferred time:* 6:30 PM') && waText.includes('*Service:* Returning to Sport') && waText.includes('*Message:* Evenings work best.') && waText.includes('*Preferred date:*'),
   JSON.stringify(waText))
 await popup.close()
 await page.locator('.bookCard.sent').waitFor({ timeout: 8000 })
@@ -130,8 +152,24 @@ check('No PII in analytics', !dl.includes(patient) && !dl.includes(phone) && !dl
 await page.reload({ waitUntil: 'networkidle' })
 check('No duplicate lead on reload', (await events()).filter((e) => e.name === 'generate_lead').length === 0)
 
+/* ── Doctor page ── */
+await page.goto(BASE + '/dr-anandharaj', { waitUntil: 'domcontentloaded' })
+const docText = await page.locator('main').innerText()
+check('Doctor page: client bio, old intro removed', docText.includes('It is led by Dr. Anandharaj, a senior physiotherapist.') && !docText.includes('is the physiotherapist at Regain'))
+const docLinks = await page.locator('.docSec a.link[href^="/treatments/"]').allInnerTexts()
+check('Doctor page lists the nine services', docLinks.length === 9 && !docLinks.includes('Not sure / general'), docLinks.join(' | '))
+const person = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t)).find((d) => d['@type'] === 'Person')
+check('Person schema job title', person?.jobTitle === 'Senior physiotherapist' && !JSON.stringify(person).includes('Dehradun'))
+
 /* ── Service pages ── */
-for (const slug of ['back-neck', 'sports', 'joint-muscle', 'post-operative', 'exercise', 'mobility']) {
+const NEW_SLUGS = ['joint-pain-management', 'post-surgical-rehabilitation', 'sports-injury', 'returning-to-sport', 'neuro-rehabilitation', 'paediatric-physiotherapy', 'geriatric-physiotherapy', 'muscular-physiotherapy', 'home-care-physiotherapy']
+const LEGACY = { 'joint-muscle': 'joint-pain-management', 'post-operative': 'post-surgical-rehabilitation', sports: 'returning-to-sport', exercise: 'neuro-rehabilitation', mobility: 'geriatric-physiotherapy', 'back-neck': 'muscular-physiotherapy' }
+for (const [from, to] of Object.entries(LEGACY)) {
+  const r = await page.goto(`${BASE}/treatments/${from}`, { waitUntil: 'domcontentloaded' })
+  const first = r.request().redirectedFrom()
+  check(`Old URL /treatments/${from} → 308 → /${to}`, r.status() === 200 && page.url().endsWith(`/treatments/${to}`) && !!first && (await first.response()).status() === 308)
+}
+for (const slug of NEW_SLUGS) {
   const r = await page.goto(`${BASE}/treatments/${slug}`, { waitUntil: 'domcontentloaded' })
   const h1 = await page.locator('h1').count()
   const can = await page.locator('link[rel=canonical]').getAttribute('href')
@@ -141,7 +179,7 @@ for (const slug of ['back-neck', 'sports', 'joint-muscle', 'post-operative', 'ex
 }
 await page.screenshot({ path: `${SHOTS}/service-page.png` })
 const titles = new Set()
-for (const p of ['/', '/about', '/treatments', '/dr-anandharaj', '/faqs', '/contact', '/appointment', '/first-visit', '/privacy', '/treatments/sports'])
+for (const p of ['/', '/about', '/treatments', '/dr-anandharaj', '/faqs', '/contact', '/appointment', '/first-visit', '/privacy', '/treatments/returning-to-sport'])
   titles.add(await (await page.goto(BASE + p)) && page.title())
 check('Unique page titles', titles.size === 10, `${titles.size}/10`)
 
@@ -166,19 +204,25 @@ const errsBefore404 = consoleErrors.length
 const nf = await page.goto(BASE + '/no-such-page')
 consoleErrors.splice(errsBefore404) // the deliberate 404 logs its own status
 check('Custom 404 returns 404', nf.status() === 404 && (await page.locator('.bigNum').count()) === 1)
-for (const p of ['/sitemap.xml', '/robots.txt', '/opengraph-image', '/icon.svg']) check(`${p} served`, (await page.goto(BASE + p)).status() === 200)
+for (const p of ['/sitemap.xml', '/robots.txt', '/opengraph-image', '/icon.png', '/apple-icon.png', '/brand/regain-logo.png']) check(`${p} served`, (await page.goto(BASE + p)).status() === 200)
 const old = await page.goto(BASE + '/treatments/back-neck.html')
-check('Legacy .html URLs redirect', old.url().endsWith('/treatments/back-neck') && old.status() === 200)
+check('Legacy .html URLs redirect', old.url().endsWith('/treatments/muscular-physiotherapy') && old.status() === 200)
+const sm = await (await page.goto(BASE + '/sitemap.xml')).text()
+check('Sitemap lists the nine services only', NEW_SLUGS.every((s) => sm.includes(`/treatments/${s}<`)) && !Object.keys(LEGACY).some((s) => sm.includes(`/treatments/${s}<`)))
 
 /* ── Responsive / mobile ── */
 for (const w of [320, 375, 414, 768, 1024, 1280, 1920]) {
   const m = await browser.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: 1 })
   const mp = await m.newPage()
   let overflow = []
-  for (const p of ['/', '/appointment', '/treatments/back-neck', '/dr-anandharaj']) {
+  for (const p of ['/', '/appointment', '/treatments/muscular-physiotherapy', '/dr-anandharaj']) {
     await mp.goto(BASE + p, { waitUntil: 'networkidle' })
     const o = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     if (o > 1) overflow.push(`${p}:+${o}px`)
+    // html clips sideways overflow, so also measure real content edges (the booking-card bug was hidden that way).
+    const sticking = await mp.evaluate(() => [...document.querySelectorAll('.wrap, .bookCard, .bookCard .in, .bookSubmit, .slots, .fact, .pill, .svc, h1, h2')]
+      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1).map((e) => `${e.className || e.tagName}→${Math.round(e.getBoundingClientRect().right)}`))
+    if (sticking.length) overflow.push(`${p}: ${sticking.slice(0, 3).join(', ')}`)
   }
   const bar = await mp.locator('.actionBar').isVisible()
   check(`Width ${w}px: no horizontal overflow`, overflow.length === 0, overflow.join(' '))
@@ -210,7 +254,7 @@ await rm.close()
 const nojs = await browser.newContext({ javaScriptEnabled: false })
 const np = await nojs.newPage()
 await np.goto(BASE + '/')
-check('Content visible without JavaScript', (await np.locator('.svc:not(.ctaCard) h3').count()) === 6 && (await np.locator('h1').isVisible()))
+check('Content visible without JavaScript', (await np.locator('.svc:not(.ctaCard) h3').count()) === 9 && (await np.locator('h1').isVisible()))
 await nojs.close()
 
 check('No console / CSP errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '))

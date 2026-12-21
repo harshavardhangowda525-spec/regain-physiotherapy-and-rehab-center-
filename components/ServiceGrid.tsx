@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Service } from '@/lib/services'
 import { track } from '@/lib/analytics'
 import { whatsappHref } from '@/lib/site'
-import { ServiceArt } from './ServiceArt'
+import { ServiceVisual } from './ServiceVisual'
 import { Arrow, Calendar, ChevronLeft, ChevronRight, Close, Plus, WhatsApp } from './Icons'
 
 /**
@@ -56,13 +56,17 @@ export function ServiceGrid({ services, cta }: { services: Service[]; cta?: Reac
     <>
       <div className="bento">
         {services.map((s, i) => {
-          // Bento rhythm: a wide card opens each row of four columns; the second card is dark.
-          const pos = i % 6
-          const cls = `svc${pos === 0 || pos === 5 ? ' wide' : ''}${pos === 1 ? ' dark' : ''}`
+          // Bento rhythm for nine cards in four columns: three rows of [1 + 2 + 1], [1 + 1 + 2], [1 + 2 + 1].
+          // Wide cards are the ones whose photos are large enough to fill them.
+          const pos = i % 9
+          const wide = pos === 1 || pos === 5 || pos === 7
+          const dark = pos === 3 || pos === 8
+          const last = i === services.length - 1 && services.length % 2 === 1
+          const cls = `svc${wide ? ' wide' : ''}${dark ? ' dark' : ''}${last ? ' lastOdd' : ''}${s.photo ? ' hasPhoto' : ''}`
           return (
             <article className={cls} key={s.slug} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
               <button className="tileHit" aria-haspopup="dialog" aria-label={`Quick view: ${s.name}`} onClick={(e) => open(i, e.currentTarget)} />
-              <span className="art"><ServiceArt art={s.art} /></span>
+              <span className={`art${s.photo ? ' photo' : ''}`}><ServiceVisual service={s} sizes={wide ? '(max-width: 760px) 92vw, (max-width: 1180px) 92vw, 600px' : '(max-width: 760px) 92vw, (max-width: 1180px) 46vw, 300px'} /></span>
               <span className="no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.name}</h3>
               <p>{s.summary}</p>
@@ -92,8 +96,8 @@ export function ServiceGrid({ services, cta }: { services: Service[]; cta?: Reac
               <Close />
             </button>
             <div className="modalBody">
-              <div className="modalArt" aria-hidden>
-                <ServiceArt art={current.art} />
+              <div className={`modalArt${current.photo ? ' photo' : ''}`} aria-hidden>
+                <ServiceVisual service={current} sizes="(max-width: 760px) 100vw, 420px" />
               </div>
               <div className="reading">
                 <div className="kicker">Treatment overview</div>

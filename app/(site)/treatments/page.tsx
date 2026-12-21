@@ -6,7 +6,7 @@ import { CtaBand, PageBanner } from '@/components/Sections'
 
 export const metadata: Metadata = {
   title: 'Physiotherapy Treatments in Parappana Agrahara | Regain Physiotherapy & Rehab',
-  description: `Explore physiotherapy and rehabilitation services at ${clinic.name}, Parappana Agrahara, Bangalore — back & neck, sports, joints, post-surgery, strength and mobility.`,
+  description: `Explore physiotherapy and rehabilitation services at ${clinic.name}, Parappana Agrahara, Bangalore — joint pain, post surgical rehab, sports injury, neuro, paediatric, geriatric, muscular and home care physiotherapy.`,
   alternates: { canonical: '/treatments' },
   openGraph: { url: '/treatments', title: 'Physiotherapy Treatments | Regain Physiotherapy & Rehab' },
 }

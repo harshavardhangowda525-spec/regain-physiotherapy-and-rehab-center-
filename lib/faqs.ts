@@ -27,6 +27,10 @@ export const faqs: Faq[] = [
     a: 'Bring any relevant reports, prescriptions or referral notes you already have. Wear comfortable clothing that allows you to move freely.',
   },
   {
+    q: 'Do you offer physiotherapy at home?',
+    a: `Yes — Home Care Physiotherapy is one of the clinic’s services. Call ${clinic.phoneDisplay} or WhatsApp the clinic to ask about a home visit at your address.`,
+  },
+  {
     q: 'Where is Regain located?',
     a: `${clinic.name} is at ${clinic.fullAddress}.`,
   },

@@ -3,7 +3,7 @@ import { addDays, appointmentMessage, cleanText, nowInIndia, normalisePhone, val
 
 // Fixed clock: 14 Dec 2026, 10:00 IST (04:30 UTC)
 const NOW = new Date('2026-12-14T04:30:00Z')
-const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '10:30', service: 'Back and neck movement', message: '' }
+const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '10:30', service: 'Muscular Physiotherapy', message: '' }
 
 describe('nowInIndia', () => {
   it('converts to IST', () => {
@@ -58,7 +58,7 @@ describe('appointmentMessage (WhatsApp text)', () => {
     expect(msg).toContain('*Mobile:* +91 98765 43210')
     expect(msg).toContain('*Preferred date:* Tuesday, 15 December 2026')
     expect(msg).toContain('*Preferred time:* 10:30 AM')
-    expect(msg).toContain('*Service:* Back and neck movement')
+    expect(msg).toContain('*Service:* Muscular Physiotherapy')
     expect(msg).toContain('*Message:* Knee pain\n\nafter running')
   })
   it('formats evening times and omits an empty message', () => {
@@ -67,4 +67,14 @@ describe('appointmentMessage (WhatsApp text)', () => {
     expect(m).not.toContain('*Message:*')
   })
   it('starts with a greeting to the clinic', () => expect(msg.startsWith('Hello Regain Physiotherapy & Rehab')).toBe(true))
+})
+
+describe('service options', () => {
+  it('lists the nine client services first and the general option last', async () => {
+    const { serviceOptions, services, GENERAL_OPTION } = await import('../lib/services')
+    expect(services).toHaveLength(9)
+    expect(serviceOptions.at(-1)).toBe(GENERAL_OPTION)
+    expect(serviceOptions.slice(0, 9)).toEqual(services.map((s) => s.name))
+  })
+  it('accepts the general option', () => expect(validateEnquiry({ ...ok, service: 'General physiotherapy / not sure' }, NOW).service).toBeUndefined())
 })

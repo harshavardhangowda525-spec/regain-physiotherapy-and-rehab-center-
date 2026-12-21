@@ -1,13 +1,9 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
-export function LogoMark({ size = 50 }: { size?: number }) {
-  return (
-    <svg width={size} height={size * 1.04} viewBox="0 0 54 54" fill="currentColor" aria-hidden focusable={false}>
-      <circle cx="29" cy="8" r="6" />
-      <path d="M1 13Q19 13 27 24Q39 13 53 12C33 25 29 36 22 53Q23 25 1 13Z" />
-      <path fill="#52c3a5" d="M2 23Q21 27 19 47Q14 33 2 23M30 48Q32 28 52 22Q39 33 30 48" />
-    </svg>
-  )
+/** The client's runner mark (transparent PNG with a white plate, see public/brand). */
+export function LogoMark({ size = 50, priority = true }: { size?: number; priority?: boolean }) {
+  return <Image className="logoMark" src="/brand/regain-logo-192.png" alt="" width={size} height={size} priority={priority} aria-hidden />
 }
 
 export function Logo() {

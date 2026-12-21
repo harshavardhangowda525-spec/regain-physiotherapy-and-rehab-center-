@@ -1,6 +1,6 @@
 /** JSON-LD builders — only verified facts from lib/site.ts are emitted. */
 import { SITE_URL, clinic, maps } from './site'
-import type { Service } from './services'
+import { services, type Service } from './services'
 
 const CLINIC_ID = `${SITE_URL}/#clinic`
 
@@ -13,7 +13,7 @@ export function clinicSchema() {
     url: SITE_URL,
     telephone: clinic.phoneE164,
     image: `${SITE_URL}/opengraph-image`,
-    logo: `${SITE_URL}/icon.svg`,
+    logo: `${SITE_URL}/brand/regain-logo.png`,
     medicalSpecialty: 'Physiotherapy',
     address: {
       '@type': 'PostalAddress',
@@ -26,6 +26,7 @@ export function clinicSchema() {
     areaServed: { '@type': 'Place', name: `${clinic.locality}, ${clinic.city}` },
     hasMap: maps.search,
     employee: { '@type': 'Person', '@id': `${SITE_URL}/dr-anandharaj#person`, name: clinic.doctor.name },
+    availableService: services.map((s) => ({ '@type': 'MedicalTherapy', name: s.name, url: `${SITE_URL}/treatments/${s.slug}` })),
   }
   if (clinic.hours.days) {
     data.openingHoursSpecification = [
@@ -77,7 +78,7 @@ export function personSchema() {
     '@type': 'Person',
     '@id': `${SITE_URL}/dr-anandharaj#person`,
     name: clinic.doctor.name,
-    jobTitle: clinic.doctor.role,
+    jobTitle: clinic.doctor.title,
     honorificPrefix: 'Dr.',
     hasCredential: { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'Bachelor of Physiotherapy (BPT)' },
     worksFor: { '@id': CLINIC_ID },

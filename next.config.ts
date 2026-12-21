@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { LEGACY_SLUGS } from './lib/services'
 
 const csp = [
   "default-src 'self'",
@@ -44,6 +45,8 @@ const nextConfig: NextConfig = {
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/:page(about|appointment|contact|faqs|first-visit|privacy|treatments).html', destination: '/:page', permanent: true },
       { source: '/treatments/:slug.html', destination: '/treatments/:slug', permanent: true },
+      // Six-service site (Dec 2026) → the client's nine services.
+      ...Object.entries(LEGACY_SLUGS).map(([from, to]) => ({ source: `/treatments/${from}`, destination: `/treatments/${to}`, permanent: true })),
     ]
   },
 }

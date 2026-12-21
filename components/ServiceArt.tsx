@@ -1,4 +1,4 @@
-/** Bespoke line illustrations for each service (no stock photography). Draw-in on reveal, move on hover. */
+/** Bespoke line illustrations — used for a service until the clinic supplies a photo. Draw-in on reveal, move on hover. */
 import type { Service } from '@/lib/services'
 
 const o = (x: number, y: number) => ({ transformOrigin: `${x}px ${y}px`, transformBox: 'view-box' as const })
@@ -96,7 +96,20 @@ function Stairs() {
   )
 }
 
-const ART = { spine: Spine, sprint: Sprint, shoulder: Shoulder, knee: Knee, strength: Strength, stairs: Stairs }
+function Home() {
+  return (
+    <g>
+      <line className="sa-dash" x1="40" y1="176" x2="290" y2="176" />
+      <path className="sa-stroke sa-draw" pathLength={100} d="M104 176 V102 L160 56 L216 102 V176" />
+      <rect className="sa-fill" x="146" y="132" width="28" height="44" rx="6" />
+      <g className="sa-lift sa-move">
+        <path className="sa-accent" d="M160 92c-6-9-20-4-17 6 2 6 9 11 17 17 8-6 15-11 17-17 3-10-11-15-17-6z" />
+      </g>
+    </g>
+  )
+}
+
+const ART = { spine: Spine, sprint: Sprint, shoulder: Shoulder, knee: Knee, strength: Strength, stairs: Stairs, home: Home }
 
 export function ServiceArt({ art }: { art: Service['art'] }) {
   const Art = ART[art]

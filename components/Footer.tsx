@@ -11,7 +11,7 @@ export function Footer() {
         <div className="footGrid">
           <div>
             <Link href="/" className="logo" aria-label="Regain Physiotherapy & Rehab — home">
-              <LogoMark size={44} />
+              <LogoMark size={46} priority={false} />
               <span>
                 Regain<small>Physiotherapy &amp; Rehab</small>
               </span>

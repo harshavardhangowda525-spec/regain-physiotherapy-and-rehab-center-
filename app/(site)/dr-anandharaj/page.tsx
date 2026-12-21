@@ -5,11 +5,11 @@ import { services } from '@/lib/services'
 import { personSchema } from '@/lib/schema'
 import { JsonLd } from '@/components/JsonLd'
 import { ContactButtons, CtaBand, DoctorPortrait, PageBanner } from '@/components/Sections'
-import { Award, MapPin } from '@/components/Icons'
+import { Award, Briefcase, MapPin } from '@/components/Icons'
 
 export const metadata: Metadata = {
-  title: `${clinic.doctor.name}, BPT — Physiotherapist in Parappana Agrahara | Regain`,
-  description: `${clinic.doctor.name} (BPT) is the physiotherapist at ${clinic.name}, Parappana Agrahara, Bangalore. Book a physiotherapy consultation.`,
+  title: `${clinic.doctor.name}, BPT — Senior Physiotherapist in Parappana Agrahara | Regain`,
+  description: `${clinic.doctor.name} (BPT) is a senior physiotherapist with ${clinic.doctor.experienceYears} years of experience, leading ${clinic.name} in Parappana Agrahara, Bangalore. Book a consultation.`,
   alternates: { canonical: '/dr-anandharaj' },
   openGraph: { url: '/dr-anandharaj', type: 'profile', title: `${clinic.doctor.name}, BPT — Physiotherapist | Regain` },
 }
@@ -26,12 +26,11 @@ export default function DoctorPage() {
           <div>
             <div className="creds" style={{ marginTop: 0 }}>
               <span className="cred"><Award size={17} /> {d.qualification} — Bachelor of Physiotherapy</span>
-              <span className="cred"><MapPin size={17} /> {clinic.name}</span>
+              <span className="cred"><Briefcase size={17} /> {d.experienceYears} years’ experience</span>
+              <span className="cred"><MapPin size={17} /> {clinic.locality}, {clinic.city}</span>
             </div>
             <h2>A patient-centred <em>approach</em></h2>
-            <p className="lead">
-              {d.name} is the physiotherapist at {clinic.name} in {clinic.locality}, {clinic.city}. Consultations focus on understanding what you want to get back to, assessing how you move and agreeing a plan you understand.
-            </p>
+            <p className="lead">{d.bio}</p>
             <ul className="checkList" style={{ marginTop: 18 }}>
               <li>Time to listen to your concerns and goals</li>
               <li>Clear explanations of the assessment and plan</li>

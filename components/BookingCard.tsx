@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { services, serviceOptions } from '@/lib/services'
+import { GENERAL_OPTION, LEGACY_SLUGS, services, serviceOptions } from '@/lib/services'
 import { clinic, whatsappHref } from '@/lib/site'
 import { track, trackLeadOnce } from '@/lib/analytics'
 import { LIMITS, MAX_DAYS_AHEAD, addDays, appointmentMessage, nowInIndia, validateEnquiry, type EnquiryInput, type FieldErrors } from '@/lib/validation'
-import { Phone, Shield, WhatsApp } from './Icons'
+import { Gift, Phone, Shield, WhatsApp } from './Icons'
 import { isClinicOpen } from './Live'
 
 export const SUCCESS_TEXT =
@@ -55,7 +55,7 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
   const H = headingLevel === 2 ? 'h2' : 'h3'
   const id = (k: string) => `${formLocation}-${k}`
   const [now, setNow] = useState<{ date: string; minutes: number } | null>(null)
-  const [service, setService] = useState(serviceOptions[0])
+  const [service, setService] = useState(GENERAL_OPTION)
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [part, setPart] = useState<PartId>('m')
@@ -72,7 +72,8 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
   useEffect(() => {
     const t = nowInIndia()
     const firstDay = t.minutes >= 21 * 60 ? addDays(t.date, 1) : t.date
-    const svc = services.find((s) => s.slug === new URLSearchParams(window.location.search).get('service'))
+    const q = new URLSearchParams(window.location.search).get('service') || ''
+    const svc = services.find((s) => s.slug === (LEGACY_SLUGS[q] || q))
     const m = firstDay === t.date ? t.minutes + 30 : 0
     /* eslint-disable react-hooks/set-state-in-effect */
     setNow(t)
@@ -167,13 +168,14 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
           </div>
           <OpenBadge now={now} />
         </div>
+        <p className="bookOffer"><Gift size={15} /> {clinic.offer}{clinic.offerTerms ? <small> · {clinic.offerTerms}</small> : null}</p>
 
         <fieldset className="step">
           <legend className="stepLbl">1 · What do you need help with?</legend>
           <div className="opts" role="radiogroup" aria-label="Treatment">
             {serviceOptions.map((o, i) => (
               <button key={o} type="button" role="radio" aria-checked={service === o} className="opt" data-field={i === 0 ? 'service' : undefined} onClick={() => { start(); setService(o); clearErr('service') }}>
-                {o === serviceOptions[0] ? 'Not sure / general' : o}
+                {o === GENERAL_OPTION ? 'Not sure / general' : o}
               </button>
             ))}
           </div>

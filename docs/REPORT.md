@@ -1,12 +1,57 @@
 # Final development report — Regain Physiotherapy & Rehab
 
-Branch: `claude/inspiring-johnson-af5bg5` · Report date: 16 Dec 2026 (revised: appointment requests go to WhatsApp; homepage v3 design built from the approved concept)
+Branch: `claude/inspiring-johnson-af5bg5` · Report date: 16 Dec 2026 (revised: appointment requests go to WhatsApp; homepage v3 design built from the approved concept; **client feedback round of 21 Dec 2026 applied — see §0**)
 
 **Status legend**
 - ✅ Completed and verified (tested in this build)
 - 🟡 Implemented but awaiting verification (needs a real deployment, account or device)
 - 📋 Pending client information
 - ⛔ Failed or blocked
+
+---
+
+## 0. Client feedback round — 21 Dec 2026
+
+Source: the client's marked-up phone screenshots, photos and WhatsApp messages, stored in
+`design/client-feedback-2026-12-21/` (the build brief is `PROMPT.md` there).
+
+**New verified facts (client-supplied, kept in `lib/site.ts`):** Dr. Anandharaj is a senior
+physiotherapist with 9 years of experience in hospitals across India (Coimbatore and Palani,
+Tamil Nadu; Dehradun and Mussoorie, Uttarakhand), and has run Regain for the last 2 years.
+The clinic offers a free physiotherapy consultation (conditions not yet confirmed).
+
+| # | Change | Status |
+|---|---|---|
+| 1 | Runner logo replaces the old mark: transparent PNG with a white plate (`public/brand/`), used in header, footer, favicon (`app/icon.png`), Apple icon, OG image and the schema `logo` | ✅ |
+| 2 | Six services replaced by the client's nine, in the client's order, with new slugs; the six old URLs 308-redirect (`LEGACY_SLUGS` in `lib/services.ts`, applied in `next.config.ts`); old `?service=` links still preselect | ✅ |
+| 2 | Client photos on eight service cards, modals and detail pages (`next/image`, teal wash, alt text). Home Care uses a house illustration until a photo arrives. The sports photo was cropped to remove another clinic's Dutch text, and the Nike logo on the shirt was retouched out | ✅ |
+| 2 | Bento grid reworked for nine cards + CTA (4 / 2 / 1 columns, no gaps); services added to the clinic schema (`availableService`) | ✅ |
+| 3 | Client's biography replaces the doctor intro on the homepage, `/dr-anandharaj` and `/about`; "9 years’ experience" credential; hero fact “Senior physiotherapist · 9 yrs experience” (📋 confirm, question D); Person schema `jobTitle` | ✅ |
+| 4 | **Booking card overflow fixed.** On `/appointment` the card was ~640px wide on every phone (and too wide at 1024–1280px). Cause: the single-column grid used `1fr` (= `minmax(auto, 1fr)`), so the card grew to its content's min-width; `html { overflow-x: clip }` hid the overflow, which is why the earlier "no horizontal scroll" test passed. Fixed with `minmax(0, …)` columns and `min-width: 0` on grid children; reproduced on the old build and confirmed fixed. The e2e suite now measures real element edges | ✅ |
+| 4 | "Not sure / general" is the last booking chip and still the default | ✅ |
+| 4 | On phones, `/appointment` now shows the booking card before the "Prefer to talk?" panel | ✅ |
+| 5 | "Free physiotherapy consultation": hero pill above the H1, booking-card tag, CTA band, `/appointment` intro, OG image. `clinic.offerTerms` adds the conditions once the client gives them | ✅ (terms 📋) |
+| 6 | Hero location card shows the full address and is a directions link (`directions_click`, `hero_fact`) | ✅ |
+| 7 | "in Parappana Agrahara" removed from the homepage treatments heading | ✅ |
+| 8 | Header no longer shows page text through it when scrolling on phones | ✅ |
+| — | New FAQ: "Do you offer physiotherapy at home?" | ✅ |
+
+**Verification (local production build, 21 Dec 2026):** typecheck ✅, ESLint ✅ 0 warnings,
+Vitest ✅ 32/32, `next build` ✅ (all routes static), Playwright e2e ✅ **99/99**. Lighthouse `/`
+mobile: Performance 92 / 86 / 88 over three runs (LCP 3.0–3.1 s simulated, TBT 190–360 ms,
+CLS 0.001), Accessibility 100, Best practices 100, SEO 69 (only `is-crawlable`, because
+previews are `noindex`); desktop Performance 100, Accessibility 100, LCP 0.8 s. Visual check
+by screenshots at 360, 390 and 1440 px.
+
+**New copy awaiting client review (📋):** all nine service summaries and detail pages. Five
+of them (Sports Injury, Neuro Rehabilitation, Paediatric, Geriatric, Home Care) are newly
+written; the rest are adapted from the approved text. No outcome claims, timelines or
+"cures"; Home Care states no areas, charges or timings.
+
+**Open questions for the client (📋):** B photo rights (and a Home Care photo); C free
+consultation conditions; D "Senior physiotherapist · 9 yrs experience" under the doctor's
+name; H final logo file in higher resolution or vector; I opening days; J home-visit areas
+and whether to show charges or timings; K review of the service copy.
 
 ---
 
@@ -73,7 +118,7 @@ The original repository held only `README.md`, so every application file is new:
 
 - `app/`: root layout, `(site)` pages (home, about, appointment, contact,
   dr-anandharaj, faqs, first-visit, privacy, treatments, treatments/[slug]),
-  `not-found`, `sitemap`, `robots`, `opengraph-image`, `icon.svg`, `globals.css`
+  `not-found`, `sitemap`, `robots`, `opengraph-image`, `icon.png` + `apple-icon.png` (runner logo, 21 Dec), `globals.css`
 - `components/`: Header, Footer, ActionBar, BookingCard, Live (top bar, hours row, open status),
   ServiceGrid, ServiceArt, Gallery, MapEmbed, Consent, Interactions, Sections, JsonLd, Icons, Logo
 - `lib/`: site, services, faqs, gallery, reviews, validation (including the WhatsApp
@@ -185,9 +230,9 @@ Notes:
 |---|---|
 | ESLint | ✅ 0 errors / 0 warnings |
 | TypeScript | ✅ clean |
-| Unit tests (Vitest): validation, phone normalisation, WhatsApp message format | ✅ 30/30 |
+| Unit tests (Vitest): validation, phone normalisation, WhatsApp message format, service options | ✅ 32/32 |
 | Production build | ✅ every route static; no server code |
-| End-to-end (Playwright/Chromium) | ✅ 69/69 |
+| End-to-end (Playwright/Chromium) | ✅ 99/99 (21 Dec 2026) |
 
 The end-to-end suite covers:
 - SEO and metadata
@@ -197,10 +242,11 @@ The end-to-end suite covers:
 - Analytics events and PII leakage
 - Service modals: open, Esc, focus return
 - The full booking-card flow: chips and slots, validation and focus, WhatsApp hand-off (number and message), nothing sent to any server
-- All 6 service pages and a broken-link crawl
+- All 9 service pages, the 6 old service URLs redirecting, and a broken-link crawl
+- The client's 21 Dec changes: logo, nine cards with photos, bio, offer, full address, chip order
 - 404, sitemap and robots
 - Legacy redirects
-- No horizontal overflow at 320 / 375 / 414 / 768 / 1024 / 1280 / 1920 px
+- No horizontal overflow at 320 / 375 / 414 / 768 / 1024 / 1280 / 1920 px, including real element edges (overflow is clipped, so scroll width alone can't see it)
 - Mobile action bar and touch targets
 - Reduced motion and no-JavaScript rendering
 - No console or CSP errors
@@ -211,15 +257,16 @@ on a real iPhone and Android phone during preview review.
 
 ## 11. Outstanding client assets (📋)
 
-1. Names and descriptions of the **2 remaining services** (the brief says 8; the approved site lists 6)
+1. ~~Remaining services~~ — resolved 21 Dec 2026: the client confirmed nine services. Their **review of the new service copy** and a **Home Care photo** are still needed, plus confirmation that the clinic may use the supplied photos
 2. A genuine **photo of Dr. Anandharaj**, plus any further verified qualifications or registration number
 3. Genuine **clinic photos**: exterior, reception, treatment area, equipment
 4. **Google Business Profile**: Place ID, current rating and count, approved review excerpts
-5. **Opening days** (timings are 8:00 AM – 10:00 PM, but which days?). Until confirmed, the live “Open now / Closed now” status applies 8 AM – 10 PM to every day; set `clinic.hours.days` to make it day-aware
-6. **Map coordinates** from the Business Profile pin (optional; improves schema)
-7. Final **domain name**
-8. Official **social profile** links, if any
-9. Privacy policy review by the clinic
+5. **Free consultation conditions** (first visit only? treatment charged? home visits?) and **home-visit areas**
+6. **Opening days** (timings are 8:00 AM – 10:00 PM, but which days?). Until confirmed, the live “Open now / Closed now” status applies 8 AM – 10 PM to every day; set `clinic.hours.days` to make it day-aware
+7. **Map coordinates** from the Business Profile pin (optional; improves schema)
+8. Final **domain name**
+9. Official **social profile** links, if any
+10. Privacy policy review by the clinic
 
 ## 12. Required account permissions
 
@@ -232,7 +279,11 @@ on a real iPhone and Android phone during preview review.
 | Google Business Profile (Owner/Manager) | Place ID, reviews link, photos |
 | GitHub | Repository transfer; optional Vercel Git integration |
 
-## 13. Deployment status — ⛔ not deployed (by design, pending approval)
+## 13. Deployment status — 🟡 public preview only (production untouched)
+
+- **Update (Dec 2026):** previews are deployed from this branch via the Vercel API (preview target, never production). The branch alias `regain-physiotherapy-rehab-git-cla-4ee7d9-infinity-web-and-apps.vercel.app` always shows the latest preview. Vercel Authentication was turned off for this project at the agency's request, so previews are public; they stay `noindex`.
+
+Original notes:
 
 - Code is committed and pushed to branch `claude/inspiring-johnson-af5bg5`. There is no
   pull request.

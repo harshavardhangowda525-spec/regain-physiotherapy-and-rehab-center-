@@ -8,7 +8,7 @@ import { BookingCard } from '@/components/BookingCard'
 import { ServiceGrid } from '@/components/ServiceGrid'
 import { Gallery } from '@/components/Gallery'
 import { CtaBand, FaqList, LocationSection, ProfileSection, ReviewsSection } from '@/components/Sections'
-import { Arrow, Award, Calendar, Chat, Clock, MapPin, Navigation, Phone, WhatsApp } from '@/components/Icons'
+import { Arrow, Award, Calendar, Chat, Clock, Gift, MapPin, Navigation, Phone, WhatsApp } from '@/components/Icons'
 
 export const metadata: Metadata = {
   title: 'Physiotherapy in Parappana Agrahara | Regain Physiotherapy & Rehab',
@@ -45,9 +45,14 @@ export default function HomePage() {
 
         <div className="wrap heroGrid">
           <div className="heroText">
-            <a className="pill" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero_pill">
-              <i aria-hidden><MapPin size={14} /></i> Physiotherapy clinic in {clinic.locality}
-            </a>
+            <div className="heroPills">
+              <a className="pill offer" href="#book" data-track="appointment_cta_click" data-loc="hero_offer">
+                <i aria-hidden><Gift size={14} /></i> {clinic.offer}
+              </a>
+              <a className="pill" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero_pill">
+                <i aria-hidden><MapPin size={14} /></i> Physiotherapy clinic in {clinic.locality}
+              </a>
+            </div>
             <h1 id="hero-title">
               <span className="line"><span>Expert Physiotherapy </span></span>
               <span className="line">
@@ -70,9 +75,15 @@ export default function HomePage() {
               <a className="btn glass" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero"><Navigation size={19} /> Directions</a>
             </div>
             <ul className="facts" aria-label="Clinic information">
-              <li className="fact"><span className="ic"><Award size={19} /></span><div><b>{clinic.doctor.name}, {clinic.doctor.qualification}</b><span>Your physiotherapist</span></div></li>
+              <li className="fact"><span className="ic"><Award size={19} /></span><div><b>{clinic.doctor.name}, {clinic.doctor.qualification}</b><span>{clinic.doctor.title} · {clinic.doctor.experienceYears} yrs experience</span></div></li>
               <li className="fact"><span className="ic"><Clock size={19} /></span><div><b>8 AM – 10 PM</b><span>Early &amp; late visits</span></div></li>
-              <li className="fact"><span className="ic"><MapPin size={19} /></span><div><b>Sai Sree Layout</b><span>1st Main Road, 560100</span></div></li>
+              <li className="fact addr">
+                <a href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero_fact">
+                  <span className="ic"><MapPin size={19} /></span>
+                  <div><b>Clinic address</b><span>{clinic.fullAddress}</span></div>
+                  <Navigation size={17} className="go" />
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -119,7 +130,7 @@ export default function HomePage() {
           <div className="splitHead">
             <div data-reveal>
               <div className="kicker">Treatments</div>
-              <h2 id="services-title">Physiotherapy <em>services</em><br /> in {clinic.locality}</h2>
+              <h2 id="services-title">Physiotherapy <em>services</em></h2>
             </div>
             <p className="lead" data-reveal>Every plan starts with an assessment and is built around what you want to do again — walking, working, playing or simply reaching a high shelf.</p>
           </div>
@@ -129,7 +140,7 @@ export default function HomePage() {
               <div className="svc dark ctaCard" data-reveal>
                 <div>
                   <h3>Not sure which treatment you need?</h3>
-                  <p>Book a general assessment. {clinic.doctor.name} will listen, assess how you move and suggest a plan.</p>
+                  <p>Choose “Not sure / general” when you book. {clinic.doctor.name} will listen, assess how you move and suggest a plan.</p>
                 </div>
                 <div className="btnRow">
                   <Link className="btn light" href="/appointment" data-track="appointment_cta_click" data-loc="services_general"><Calendar size={18} /> Book an assessment</Link>

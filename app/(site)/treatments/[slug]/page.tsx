@@ -5,7 +5,7 @@ import { getService, services } from '@/lib/services'
 import { clinic, maps, whatsappHref } from '@/lib/site'
 import { serviceSchema } from '@/lib/schema'
 import { JsonLd } from '@/components/JsonLd'
-import { ServiceArt } from '@/components/ServiceArt'
+import { ServiceVisual } from '@/components/ServiceVisual'
 import { TrackOnMount } from '@/components/Consent'
 import { CtaBand, FaqList, PageBanner } from '@/components/Sections'
 import { Arrow, Calendar, Clock, MapPin, Navigation, Phone, WhatsApp } from '@/components/Icons'
@@ -51,8 +51,8 @@ export default async function ServicePage({ params }: PageProps<'/treatments/[sl
       <section className="blockpad">
         <div className="wrap serviceLayout">
           <article className="prose">
-            <div className="serviceArtHero" aria-hidden>
-              <ServiceArt art={s.art} />
+            <div className={`serviceArtHero${s.photo ? ' photo' : ''}`} aria-hidden={!s.photo || undefined}>
+              <ServiceVisual service={s} sizes="(max-width: 1020px) 92vw, 720px" priority />
             </div>
             <h2>About this <em>service</em></h2>
             <p>{s.intro}</p>

@@ -64,15 +64,23 @@ All clinic facts live in plain TypeScript files. Edit, commit and push; Vercel r
 | Dr. Anandharaj's photo | put the file at `public/doctor/anandharaj.webp`, set `clinic.doctor.photo` in `lib/site.ts` | Genuine photo only. The monogram shows until then |
 | Clinic photo gallery | add `.webp` files to `public/clinic/`, list them in `lib/gallery.ts` | The gallery section appears automatically once at least one photo exists |
 | Google rating / review excerpts | `lib/reviews.ts` | Copy exact figures from the Google Business Profile with the date in `asOf`, and only reviews the clinic has approved for use |
-| Services (the six approved ones) | `lib/services.ts` | Each service automatically gets its own page, modal, sitemap entry and form option |
+| Services (the client's nine) | `lib/services.ts` | Each service automatically gets its own page, modal, sitemap entry, footer link, schema entry and booking option. “Not sure / general” (`GENERAL_OPTION`) is a booking option only and always stays last |
+| Service photos | put a `.webp` in `public/services/<slug>.webp`, set `photo` on the service in `lib/services.ts` | Home Care has `photo: null` and shows a house illustration until the clinic sends one. Never use a photo to represent Dr. Anandharaj |
+| Doctor biography, title, experience | `lib/site.ts` → `clinic.doctor` | Client-supplied text (21 Dec 2026); used on the homepage, doctor and about pages |
+| Free consultation offer and its conditions | `lib/site.ts` → `clinic.offer`, `clinic.offerTerms` | Set `offerTerms` (e.g. “First visit only”) once confirmed; it then appears as small print next to the offer |
+| Old service URLs | `LEGACY_SLUGS` in `lib/services.ts` | 308 redirects from the six-service site; keep them |
 | FAQs | `lib/faqs.ts` | |
 | Privacy policy | `app/(site)/privacy/page.tsx` | Have it reviewed by the clinic |
 
-### Adding the two remaining services
+### Service copy awaiting client review
 
-The brief mentions eight services; the approved site lists six. Once the clinic confirms
-the names and descriptions of the remaining two, add two entries to `services` in
-`lib/services.ts` (copy an existing entry). Then set `PENDING_SERVICES` to `0`.
+The client replaced the six services with nine on 21 Dec 2026. The text for all nine
+(card summaries and detail pages) was written or adapted by the agency in a general,
+non-promissory tone and **must be reviewed by the clinic** before production. Newly
+written: Sports Injury, Neuro Rehabilitation, Paediatric Physiotherapy, Geriatric
+Physiotherapy, Home Care Physiotherapy. Adapted from approved text: Joints Pain
+Management, Post Surgical Rehabilitation, Returning to Sport, Muscular Physiotherapy.
+Home Care deliberately states no areas, charges or timings until the clinic gives them.
 
 ## 4. Google Search Console
 

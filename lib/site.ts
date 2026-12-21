@@ -43,6 +43,13 @@ export const clinic = {
     name: 'Dr. Anandharaj',
     qualification: 'BPT',
     role: 'Physiotherapist',
+    /** Client-confirmed 21 Dec 2026. */
+    title: 'Senior physiotherapist',
+    experienceYears: 9,
+    experiencePlaces: 'Coimbatore and Palani in Tamil Nadu, and Dehradun and Mussoorie in Uttarakhand',
+    yearsAtRegain: 2,
+    /** Client-supplied biography (grammar only edited). */
+    bio: 'Regain Physiotherapy & Rehab is a physiotherapy and rehabilitation clinic located in Parappana Agrahara, Bengaluru. It is led by Dr. Anandharaj, a senior physiotherapist. Dr. Anandharaj has 9 years of experience working in hospitals across India. He has served in Coimbatore and Palani in Tamil Nadu, and Dehradun and Mussoorie in Uttarakhand. For the last 2 years, he has been successfully running the Regain Physiotherapy clinic in Parappana Agrahara, Bengaluru.',
     /** Path under /public to the doctor's genuine photograph, once supplied. */
     photo: null as null | string,
   },
@@ -50,6 +57,12 @@ export const clinic = {
   geo: null as null | { latitude: number; longitude: number },
   /** Official social profile URLs, once supplied. */
   social: [] as string[],
+  /**
+   * Client-confirmed 21 Dec 2026. Conditions (first visit only? treatment charged?) are NOT
+   * confirmed yet — set `offerTerms` once the client answers, and it is shown as small print.
+   */
+  offer: 'Free physiotherapy consultation',
+  offerTerms: null as null | string,
   agency: { name: 'Infinity Web & Apps' },
 } as const
 

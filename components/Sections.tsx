@@ -6,7 +6,7 @@ import { breadcrumbSchema } from '@/lib/schema'
 import { JsonLd } from './JsonLd'
 import { MapEmbed } from './MapEmbed'
 import { HoursItem } from './Live'
-import { Arrow, Award, Calendar, Chat, Clock, Heart, MapPin, Phone, Plus, Shield, Star, User, WhatsApp } from './Icons'
+import { Arrow, Award, Briefcase, Calendar, Chat, Clock, Gift, Heart, MapPin, Phone, Plus, Shield, Star, User, WhatsApp } from './Icons'
 
 /* ── Inner page banner with breadcrumb navigation + BreadcrumbList schema ── */
 export function PageBanner({ kicker, title, lead, crumbs }: { kicker: string; title: React.ReactNode; lead?: string; crumbs: { name: string; path: string }[] }) {
@@ -76,7 +76,7 @@ export function DoctorPortrait() {
   )
 }
 
-export function ProfileSection({ tinted = false }: { tinted?: boolean }) {
+export function ProfileSection({ tinted = false, showBio = true }: { tinted?: boolean; showBio?: boolean }) {
   const d = clinic.doctor
   return (
     <section className={`docSec blockpad${tinted ? ' tinted' : ''}`} id="doctor" aria-labelledby="profile-title">
@@ -87,11 +87,10 @@ export function ProfileSection({ tinted = false }: { tinted?: boolean }) {
           <h2 id="profile-title">Meet <em>{d.name}</em></h2>
           <div className="creds">
             <span className="cred"><Award size={17} /> {d.qualification} — Bachelor of Physiotherapy</span>
+            <span className="cred"><Briefcase size={17} /> {d.experienceYears} years’ experience</span>
             <span className="cred"><MapPin size={17} /> {clinic.locality}, {clinic.city}</span>
           </div>
-          <p className="lead">
-            {d.name} is the physiotherapist at {clinic.name}. At Regain, the conversation starts with what you want to do again — walking to work, playing a favourite sport or simply reaching a high shelf.
-          </p>
+          {showBio && <p className="lead">{d.bio}</p>}
           <p className="docQuote">Care is planned around your goals, your routine and a clear explanation of each step.</p>
           <div className="btnRow">
             <Link className="btn primary magnetic" href="/appointment" data-track="appointment_cta_click" data-loc="profile_section"><Calendar size={18} /> Book with {d.name}</Link>
@@ -105,7 +104,7 @@ export function ProfileSection({ tinted = false }: { tinted?: boolean }) {
 
 /* ── Why choose Regain (factual, no unverified claims) ── */
 const WHY = [
-  { icon: User, title: 'Know your physiotherapist', text: `Meet ${clinic.doctor.name}, ${clinic.doctor.qualification}, and discuss what you want to achieve.` },
+  { icon: User, title: 'Know your physiotherapist', text: `Meet ${clinic.doctor.name}, ${clinic.doctor.qualification}, a ${clinic.doctor.title.toLowerCase()} with ${clinic.doctor.experienceYears} years of experience.` },
   { icon: Clock, title: 'Open early & late', text: `Clinic timings ${clinic.hours.display}, so visits can fit around work and family.` },
   { icon: Heart, title: 'Personalised plans', text: 'Your plan is shaped around your goals and daily routine after an assessment.' },
   { icon: MapPin, title: 'Close to home', text: `Located on 1st Main Road, Sai Sree Layout, ${clinic.locality}.` },
@@ -270,6 +269,7 @@ export function CtaBand() {
       <div className="wrap">
         <div className="ctaBox" data-reveal>
           <div>
+            <p className="ctaOffer"><Gift size={16} /> {clinic.offer}{clinic.offerTerms ? ` · ${clinic.offerTerms}` : ''}</p>
             <h2 id="cta-title">Ready to move <em>better?</em></h2>
             <p>Book a physiotherapy visit at {clinic.name}, {clinic.locality}. Open {clinic.hours.display}.</p>
           </div>

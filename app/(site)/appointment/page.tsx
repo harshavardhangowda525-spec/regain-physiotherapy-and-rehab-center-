@@ -6,7 +6,7 @@ import { Clock, MapPin, Navigation, Phone, WhatsApp } from '@/components/Icons'
 
 export const metadata: Metadata = {
   title: 'Book a Physiotherapy Appointment | Regain, Parappana Agrahara',
-  description: `Request a physiotherapy appointment with ${clinic.doctor.name} at ${clinic.name}, Parappana Agrahara, Bangalore. Choose a day and time and send it on WhatsApp — the clinic will reply to confirm.`,
+  description: `${clinic.offer}. Request a physiotherapy appointment with ${clinic.doctor.name} at ${clinic.name}, Parappana Agrahara, Bangalore. Choose a day and time and send it on WhatsApp — the clinic will reply to confirm.`,
   alternates: { canonical: '/appointment' },
   openGraph: { url: '/appointment', title: 'Book a Physiotherapy Appointment | Regain Physiotherapy & Rehab' },
 }
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AppointmentPage() {
   return (
     <>
-      <PageBanner kicker="Appointments" title={<>Book an <em>appointment</em></>} lead="Pick a treatment, day and time. WhatsApp opens with your request ready to send — the clinic replies to confirm." crumbs={[{ name: 'Book an appointment', path: '/appointment' }]} />
+      <PageBanner kicker="Appointments" title={<>Book an <em>appointment</em></>} lead={`${clinic.offer} at ${clinic.name}. Pick a treatment, day and time — WhatsApp opens with your request ready to send, and the clinic replies to confirm.`} crumbs={[{ name: 'Book an appointment', path: '/appointment' }]} />
       <section className="booking blockpad" style={{ paddingTop: 40 }}>
         <div className="wrap bookingGrid">
           <div className="bookWrap" id="book">
