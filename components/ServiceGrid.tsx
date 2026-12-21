@@ -56,17 +56,14 @@ export function ServiceGrid({ services, cta }: { services: Service[]; cta?: Reac
     <>
       <div className="bento">
         {services.map((s, i) => {
-          // Bento rhythm for nine cards in four columns: three rows of [1 + 2 + 1], [1 + 1 + 2], [1 + 2 + 1].
-          // Wide cards are the ones whose photos are large enough to fill them.
-          const pos = i % 9
-          const wide = pos === 1 || pos === 5 || pos === 7
-          const dark = pos === 3 || pos === 8
+          // Even 3 × 3 grid: every card and photo frame is the same size so rows line up exactly.
+          const dark = i === 4
           const last = i === services.length - 1 && services.length % 2 === 1
-          const cls = `svc${wide ? ' wide' : ''}${dark ? ' dark' : ''}${last ? ' lastOdd' : ''}${s.photo ? ' hasPhoto' : ''}`
+          const cls = `svc${dark ? ' dark' : ''}${last ? ' lastOdd' : ''}${s.photo ? ' hasPhoto' : ''}`
           return (
             <article className={cls} key={s.slug} data-reveal style={{ ['--d' as string]: `${(i % 3) * 70}ms` }}>
               <button className="tileHit" aria-haspopup="dialog" aria-label={`Quick view: ${s.name}`} onClick={(e) => open(i, e.currentTarget)} />
-              <span className={`art${s.photo ? ' photo' : ''}`}><ServiceVisual service={s} sizes={wide ? '(max-width: 760px) 92vw, (max-width: 1180px) 92vw, 600px' : '(max-width: 760px) 92vw, (max-width: 1180px) 46vw, 300px'} /></span>
+              <span className={`art${s.photo ? ' photo' : ''}`}><ServiceVisual service={s} sizes="(max-width: 760px) 92vw, (max-width: 1020px) 46vw, 400px" /></span>
               <span className="no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.name}</h3>
               <p>{s.summary}</p>
@@ -97,7 +94,7 @@ export function ServiceGrid({ services, cta }: { services: Service[]; cta?: Reac
             </button>
             <div className="modalBody">
               <div className={`modalArt${current.photo ? ' photo' : ''}`} aria-hidden>
-                <ServiceVisual service={current} sizes="(max-width: 760px) 100vw, 420px" />
+                <ServiceVisual service={current} sizes="(max-width: 760px) 100vw, 380px" />
               </div>
               <div className="reading">
                 <div className="kicker">Treatment overview</div>

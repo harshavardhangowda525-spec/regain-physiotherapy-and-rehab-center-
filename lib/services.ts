@@ -11,7 +11,16 @@
 
 export type Faq = { q: string; a: string }
 
-export type ServicePhoto = { src: string; width: number; height: number; alt: string }
+export type ServicePhoto = {
+  src: string
+  width: number
+  height: number
+  alt: string
+  /** CSS object-position: the part of the photo that must stay in view when it is cropped to the 3:2 frame. */
+  focus?: string
+  /** 'contain' shows the whole image (for charts/infographics that must not be cropped). */
+  fit?: 'cover' | 'contain'
+}
 
 export type Service = {
   slug: string
@@ -35,7 +44,7 @@ export type Service = {
   art: 'spine' | 'sprint' | 'shoulder' | 'knee' | 'strength' | 'stairs' | 'home'
 }
 
-const photo = (slug: string, width: number, height: number, alt: string): ServicePhoto => ({ src: `/services/${slug}.webp`, width, height, alt })
+const photo = (slug: string, width: number, height: number, alt: string, focus = '50% 50%', fit: 'cover' | 'contain' = 'cover'): ServicePhoto => ({ src: `/services/${slug}.webp`, width, height, alt, focus, fit })
 
 export const services: Service[] = [
   {
@@ -77,7 +86,7 @@ export const services: Service[] = [
       { q: 'How many sessions will I need?', a: 'This varies from person to person. Your physiotherapist will discuss a plan with you after the assessment.' },
     ],
     related: ['muscular-physiotherapy', 'geriatric-physiotherapy', 'post-surgical-rehabilitation'],
-    photo: photo('joint-pain-management', 370, 251, 'Illustration of the human body highlighting common areas of joint pain in the neck, shoulder, knee, ankle and back'),
+    photo: photo('joint-pain-management', 370, 251, 'Illustration of the human body highlighting common areas of joint pain in the neck, shoulder, knee, ankle and back', '50% 50%', 'contain'),
     art: 'shoulder',
   },
   {
@@ -119,7 +128,7 @@ export const services: Service[] = [
       { q: 'Can a family member come with me?', a: 'Yes. A family member or carer is welcome to accompany you.' },
     ],
     related: ['joint-pain-management', 'geriatric-physiotherapy', 'home-care-physiotherapy'],
-    photo: photo('post-surgical-rehabilitation', 678, 452, 'Person wearing a knee brace walking with crutches, supported by a physiotherapist'),
+    photo: photo('post-surgical-rehabilitation', 678, 452, 'Person wearing a knee brace walking with crutches, supported by a physiotherapist', '55% 35%'),
     art: 'knee',
   },
   {
@@ -159,7 +168,7 @@ export const services: Service[] = [
       { q: 'What should I wear?', a: 'Comfortable sports clothing. Bringing the shoes you train in can also be helpful.' },
     ],
     related: ['returning-to-sport', 'muscular-physiotherapy', 'joint-pain-management'],
-    photo: photo('sports-injury', 732, 402, 'Runner at the starting blocks with the leg bones highlighted'),
+    photo: photo('sports-injury', 732, 402, 'Runner at the starting blocks with the leg bones highlighted', '62% 55%'),
     art: 'sprint',
   },
   {
@@ -199,7 +208,7 @@ export const services: Service[] = [
       { q: 'Can I bring my training shoes?', a: 'Yes — bringing the shoes you train in can be helpful when looking at running or sport-specific movement.' },
     ],
     related: ['sports-injury', 'post-surgical-rehabilitation', 'muscular-physiotherapy'],
-    photo: photo('returning-to-sport', 870, 800, 'Athlete performing a single-leg hop test on marked flooring in a rehabilitation gym'),
+    photo: photo('returning-to-sport', 870, 800, 'Athlete performing a single-leg hop test on marked flooring in a rehabilitation gym', '45% 12%'),
     art: 'sprint',
   },
   {
@@ -240,7 +249,7 @@ export const services: Service[] = [
       { q: 'What should I bring?', a: 'Any medical reports, discharge summaries, imaging reports and your current medication list, if available.' },
     ],
     related: ['geriatric-physiotherapy', 'home-care-physiotherapy', 'post-surgical-rehabilitation'],
-    photo: photo('neuro-rehabilitation', 1000, 667, 'Man in a wheelchair lifting light dumbbells while a physiotherapist supports his arm'),
+    photo: photo('neuro-rehabilitation', 1000, 667, 'Man in a wheelchair lifting light dumbbells while a physiotherapist supports his arm', '50% 30%'),
     art: 'strength',
   },
   {
@@ -280,7 +289,7 @@ export const services: Service[] = [
       { q: 'What should my child wear?', a: 'Comfortable clothing that lets them move and play freely.' },
     ],
     related: ['sports-injury', 'neuro-rehabilitation', 'muscular-physiotherapy'],
-    photo: photo('paediatric-physiotherapy', 986, 656, 'Child doing a balance exercise on a red therapy ball, guided by a therapist'),
+    photo: photo('paediatric-physiotherapy', 986, 656, 'Child doing a balance exercise on a red therapy ball, guided by a therapist', '62% 40%'),
     art: 'stairs',
   },
   {
@@ -320,7 +329,7 @@ export const services: Service[] = [
       { q: 'Is the clinic accessible?', a: 'Please call the clinic before your visit to discuss access needs so they can help you plan your arrival. You can also ask about home care physiotherapy.' },
     ],
     related: ['home-care-physiotherapy', 'joint-pain-management', 'neuro-rehabilitation'],
-    photo: photo('geriatric-physiotherapy', 554, 554, 'Smiling older man walking with a walking frame, supported by a physiotherapist'),
+    photo: photo('geriatric-physiotherapy', 554, 554, 'Smiling older man walking with a walking frame, supported by a physiotherapist', '50% 18%'),
     art: 'stairs',
   },
   {
@@ -361,7 +370,7 @@ export const services: Service[] = [
       { q: 'Will I get exercises to do at home?', a: 'Home exercises are often part of a physiotherapy plan. Your physiotherapist will explain anything recommended for you.' },
     ],
     related: ['joint-pain-management', 'sports-injury', 'returning-to-sport'],
-    photo: photo('muscular-physiotherapy', 1200, 675, 'Physiotherapist applying manual therapy to a patient’s upper back'),
+    photo: photo('muscular-physiotherapy', 1200, 675, 'Physiotherapist applying manual therapy to a patient’s upper back', '45% 45%'),
     art: 'spine',
   },
   {

@@ -35,6 +35,7 @@ The clinic offers a free physiotherapy consultation (conditions not yet confirme
 | 7 | "in Parappana Agrahara" removed from the homepage treatments heading | ✅ |
 | 8 | Header no longer shows page text through it when scrolling on phones | ✅ |
 | — | New FAQ: "Do you offer physiotherapy at home?" | ✅ |
+| — | **Photo fit (follow-up):** every service photo now sits in the same 3:2 frame in an even 3 × 3 grid (2 columns on tablets, 1 on phones). Each photo has its own focus point (`focus` in `lib/services.ts`) so faces and the treated area stay in view; the joint-pain chart uses `fit: 'contain'` so none of it is cut off. Same frames in the pop-up and on each service page | ✅ |
 
 **Verification (local production build, 21 Dec 2026):** typecheck ✅, ESLint ✅ 0 warnings,
 Vitest ✅ 32/32, `next build` ✅ (all routes static), Playwright e2e ✅ **99/99**. Lighthouse `/`
