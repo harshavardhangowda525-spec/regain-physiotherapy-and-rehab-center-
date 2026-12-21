@@ -67,15 +67,20 @@ The client has confirmed this offer. They didn't give a placement, so:
 
 Don't use it as the H1. Don't add terms the client didn't give. Ask whether it's the first visit only and whether treatment is extra (question C), and add that small print once answered.
 
-### 5. Items the client marked without saying what to change
-Leave each one as it is until the client answers. If they answer before the build, do what they say.
-
-- **`02`:** "Not sure / general" is ticked. I read this as approval, so keep it.
-- **`03`:** "Your physiotherapist" under "Dr. Anandharaj, BPT" in the hero facts is underlined. Ask what it should say (question D). Don't add a title or experience the client hasn't given.
-- **`04`:** The "Sai Sree Layout · 1st Main Road, 560100" fact card is circled. Make the whole card a directions link (`data-track directions_click`, location `hero_fact`). Ask whether they also want the full address or "Parappana Agrahara" shown (question E).
-- **`05`:** "in Parappana Agrahara" in the treatments heading is underlined and bracketed at the screen edge. It fills the full 390px width.
-  - Fix the fit: make sure it never touches or overflows the edge at 360–390px.
-  - Ask whether they want the phrase removed (question F). If they do, keep the location phrase somewhere else in that section for local SEO.
+### 5. Items the client marked, now clarified
+- **`02`: move "Not sure / general" to the end.** In the booking card's "What do you need help with?" row, list the six treatments first and put "Not sure / general" as the last chip.
+  - In `lib/services.ts`, change `serviceOptions` so the general option comes last.
+  - In `components/BookingCard.tsx`, stop treating `serviceOptions[0]` as the general option. Use a named constant such as `GENERAL_OPTION` for the label swap and the default.
+  - Keep "general" as the default when there's no `?service=` param, so the form still works without a choice.
+  - Check that `validation.ts`, the WhatsApp message and the e2e tests still pass.
+- **`03`: "Your physiotherapist" is underlined.** The client hasn't said what to change, so leave it as it is unless they answer question D.
+- **`04`: show the full address on the location fact card.** Replace "Sai Sree Layout · 1st Main Road, 560100" with the full verified address from `lib/site.ts`: **66, 1st Main Road, Sai Sree Layout, Parappana Agrahara, Bengaluru, Karnataka – 560100.**
+  - Let it wrap over two or three lines. It must not overflow at 360px.
+  - Make the whole card a directions link (`data-track directions_click`, location `hero_fact`).
+  - Use the same full address anywhere else a short version appears, such as the top bar and the footer, if there's room.
+- **`05`: remove "in Parappana Agrahara" from the treatments heading.** On the homepage (`app/(site)/page.tsx`, `#services-title`), the heading becomes just "Physiotherapy *services*". Delete the `<br />` and `in {clinic.locality}`.
+  - The client doesn't want the place name there, so don't add it back elsewhere in that section.
+  - Leave the H1, page titles and meta descriptions as they are. They keep the location for SEO, and the client didn't mark them.
 
 ### 6. Bug I noticed in the screenshots
 When you scroll on a phone, page text shows through the sticky header behind the logo (see `03`, `05`, `06`, `08`, `09`). Make the header background opaque enough on mobile, or strengthen its backdrop blur and add a solid fallback, so content doesn't ghost through.
@@ -83,21 +88,19 @@ When you scroll on a phone, page text shows through the sticky header behind the
 ### 7. Photos not yet placed
 `running-legs-bones.png` and `child-therapy-ball.webp` don't fit any current service. They may be for the two services the client still has to send (paediatric physio? sports injury?). Don't create new services or pages without the client's names and content (question G). Until then, leave both out of the site.
 
-## Questions for the client
-Send these before building.
-
-- **A.** Is this photo-to-service mapping right? (Send them the table above.)
+## Questions still open for the client
+- **A.** Is this photo-to-service mapping right? (Send them the table in section 2.)
 - **B.** Do you have the rights to use these photos? The sports photo shows another clinic's text and a Nike logo. Can you send a different one?
 - **C.** "Free physiotherapy consultation": is it the first visit only? Is treatment charged separately? Is there a time limit?
-- **D.** What should replace "Your physiotherapist" under Dr. Anandharaj's name?
-- **E.** On the Sai Sree Layout card, what change do you want?
-- **F.** On "Physiotherapy services in Parappana Agrahara", do you want the location removed, or was the layout the problem?
+- **D.** What should replace "Your physiotherapist" under Dr. Anandharaj's name? Leave it as it is until they answer.
 - **G.** The running-legs photo and the child-with-ball photo: which services are they for? Please send the names and content for those.
 - **H.** Is the runner logo your final logo, and do you have a higher-resolution or vector file?
 - **I.** Which days is the clinic open? We still need this for the "Open now" status.
 
+(E and F were answered by the client on 21 Dec, and the answers are in section 5.)
+
 ## When done
-- Run `npx tsc --noEmit`, `npx eslint .`, `npx vitest run` and `npx next build`. Then start the app with `npx next start -p 3100` and run `BASE_URL=http://localhost:3100 node scripts/e2e.mjs`. Update the e2e tests for the new service title, the free-consultation badge and the logo.
+- Run `npx tsc --noEmit`, `npx eslint .`, `npx vitest run` and `npx next build`. Then start the app with `npx next start -p 3100` and run `BASE_URL=http://localhost:3100 node scripts/e2e.mjs`. Update the e2e tests for the new service title, "Not sure / general" being the last chip, the full address card, the free-consultation badge and the logo.
 - Run mobile Lighthouse on `/` and keep performance at 85 or above. Photos must be lazy-loaded below the fold and correctly sized.
 - Take screenshots at 390px and 1440px and compare them against the client's screenshots.
 - Update `REPORT.md` and `HANDOVER.md`.
