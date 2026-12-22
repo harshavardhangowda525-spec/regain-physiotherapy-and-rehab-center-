@@ -326,3 +326,5 @@ or secrets to hand over. Six months of complimentary maintenance is preserved.
 | Logo | Client's original logo, "PHYSICAL THERAPY" text cropped off; header, footer, favicon, apple icon, schema and OG image regenerated. Source is 554 px — a larger original would sharpen it. |
 
 Verification: tsc + eslint clean, vitest 34/34, e2e 102/102.
+
+**Production (22 Dec 2026, on the user's go-ahead):** commit 1fd11dd built with the production target as `dpl_J5HS26VTm7nad85Q1KTkpiqhWpS4` (READY). It serves https://regain-physiotherapy-rehab.vercel.app, and the new content was checked live. Pages are still `noindex` by design until the final domain is connected and `NEXT_PUBLIC_ALLOW_INDEXING=true` is set (see DEPLOYMENT.md).
