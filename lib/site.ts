@@ -26,19 +26,24 @@ export const clinic = {
   telHref: 'tel:+919789601588',
   whatsappNumber: '919789601588',
   whatsappMessage: 'Hello, I would like to enquire about a physiotherapy appointment at Regain Physiotherapy & Rehab.',
+  /** Client-confirmed 22 Dec 2026 (open 7 days; Mon–Fri split shift). Times are 24-hour HH:MM. */
   hours: {
-    opens: '08:00',
-    closes: '22:00',
-    display: '8:00 AM – 10:00 PM',
-    /**
-     * Days of operation have NOT been confirmed by the client.
-     * Set e.g. ['Monday', …, 'Sunday'] once confirmed; structured data includes
-     * opening hours only when this is set.
-     */
-    days: null as null | string[],
+    display: 'Mon–Fri 8:00–10:00 AM & 2:00–10:00 PM · Sat–Sun 9:00 AM–10:00 PM',
+    rows: [
+      { days: 'Monday – Friday', time: '8:00 – 10:00 AM & 2:00 – 10:00 PM' },
+      { days: 'Saturday & Sunday', time: '9:00 AM – 10:00 PM' },
+    ],
+    weekday: [['08:00', '10:00'], ['14:00', '22:00']] as [string, string][],
+    weekend: [['09:00', '22:00']] as [string, string][],
+    /** schema.org OpeningHoursSpecification entries. */
+    spec: [
+      { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '10:00' },
+      { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '14:00', closes: '22:00' },
+      { days: ['Saturday', 'Sunday'], opens: '09:00', closes: '22:00' },
+    ],
   },
-  /** Latest appointment start time accepted by the form (clinic closes 22:00). */
-  lastAppointment: '21:30',
+  /** Minutes before closing that the last appointment may start. */
+  lastSlotBeforeClose: 30,
   doctor: {
     name: 'Dr. Anandharaj',
     qualification: 'BPT',
@@ -57,14 +62,35 @@ export const clinic = {
   geo: null as null | { latitude: number; longitude: number },
   /** Official social profile URLs, once supplied. */
   social: [] as string[],
-  /**
-   * Client-confirmed 21 Dec 2026. Conditions (first visit only? treatment charged?) are NOT
-   * confirmed yet — set `offerTerms` once the client answers, and it is shown as small print.
-   */
+  /** Client-confirmed 22 Dec 2026: consultation always free (clinic and home visit); treatment is charged. */
   offer: 'Free physiotherapy consultation',
-  offerTerms: null as null | string,
+  offerTerms: 'at the clinic or at home. Treatment after the consultation is charged.' as null | string,
+  /** Client-confirmed 22 Dec 2026. No timings or charges to be published — ask people to call or WhatsApp. */
+  homeVisitAreas: ['Parappana Agrahara', 'Singasandra', 'Electronic City', 'Haralur Road', 'Hosa Road', 'Kudlu', 'HSR Layout', 'Sarjapura Road'],
   agency: { name: 'Infinity Web & Apps' },
 } as const
+
+const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+
+/** Opening sessions [from, to) in minutes for a YYYY-MM-DD date (weekday vs weekend). */
+export function sessionsOn(isoDate: string): [number, number][] {
+  const dow = new Date(`${isoDate}T00:00:00Z`).getUTCDay()
+  const list = dow === 0 || dow === 6 ? clinic.hours.weekend : clinic.hours.weekday
+  return list.map(([a, b]) => [toMin(a), toMin(b)])
+}
+
+/** Whether an appointment may start at `minutes` on `isoDate` (inside a session, before the last slot). */
+export const isBookable = (isoDate: string, minutes: number) =>
+  sessionsOn(isoDate).some(([a, b]) => minutes >= a && minutes <= b - clinic.lastSlotBeforeClose)
+
+/** 12-hour label for minutes since midnight, e.g. 840 → "2:00 PM". */
+export const label12 = (m: number) => {
+  const h = Math.floor(m / 60)
+  return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
+/** Short hours line for one date, e.g. "8:00–10:00 AM & 2:00–10:00 PM". */
+export const hoursOn = (isoDate: string) => sessionsOn(isoDate).map(([a, b]) => `${label12(a)} – ${label12(b)}`).join(' & ')
 
 export const whatsappHref = (message: string = clinic.whatsappMessage) =>
   `https://wa.me/${clinic.whatsappNumber}?text=${encodeURIComponent(message)}`

@@ -28,11 +28,7 @@ export function clinicSchema() {
     employee: { '@type': 'Person', '@id': `${SITE_URL}/dr-anandharaj#person`, name: clinic.doctor.name },
     availableService: services.map((s) => ({ '@type': 'MedicalTherapy', name: s.name, url: `${SITE_URL}/treatments/${s.slug}` })),
   }
-  if (clinic.hours.days) {
-    data.openingHoursSpecification = [
-      { '@type': 'OpeningHoursSpecification', dayOfWeek: clinic.hours.days, opens: clinic.hours.opens, closes: clinic.hours.closes },
-    ]
-  }
+  data.openingHoursSpecification = clinic.hours.spec.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes }))
   if (clinic.geo) data.geo = { '@type': 'GeoCoordinates', ...clinic.geo }
   if (clinic.social.length) data.sameAs = clinic.social
   return data

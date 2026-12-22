@@ -16,13 +16,13 @@ export const metadata: Metadata = {
 }
 
 const STEPS = [
-  { icon: Calendar, title: 'Choose a time', text: 'Pick a treatment, a day and a time between 8 AM and 10 PM.' },
+  { icon: Calendar, title: 'Choose a time', text: 'Pick a treatment, a day and a time within clinic hours (open 7 days).' },
   { icon: WhatsApp, title: 'Send on WhatsApp', text: 'Your request opens in WhatsApp, already written. Just press send.' },
   { icon: Chat, title: 'The clinic confirms', text: 'Regain replies to confirm your appointment time. Then you simply come in.' },
 ]
 
 export default function HomePage() {
-  const ribbon = [...services.map((s) => s.name), 'Personalised rehabilitation', `Open ${clinic.hours.display}`]
+  const ribbon = [...services.map((s) => s.name), 'Personalised rehabilitation', 'Open 7 days a week']
   return (
     <>
       {/* Hero: local headline + the booking card as the centre of the page */}
@@ -76,7 +76,7 @@ export default function HomePage() {
             </div>
             <ul className="facts" aria-label="Clinic information">
               <li className="fact"><span className="ic"><Award size={19} /></span><div><b>{clinic.doctor.name}, {clinic.doctor.qualification}</b><span>{clinic.doctor.title} · {clinic.doctor.experienceYears} yrs experience</span></div></li>
-              <li className="fact"><span className="ic"><Clock size={19} /></span><div><b>8 AM – 10 PM</b><span>Early &amp; late visits</span></div></li>
+              <li className="fact"><span className="ic"><Clock size={19} /></span><div><b>Open 7 days</b><span>Mon–Fri 8–10 AM &amp; 2–10 PM · Sat–Sun 9 AM–10 PM</span></div></li>
               <li className="fact addr">
                 <a href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="hero_fact">
                   <span className="ic"><MapPin size={19} /></span>

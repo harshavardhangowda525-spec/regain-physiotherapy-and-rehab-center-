@@ -49,7 +49,7 @@ export function Footer() {
                 <li><a href={clinic.telHref} data-track="phone_click" data-loc="footer">{clinic.phoneDisplay}</a></li>
                 <li><a href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="footer">WhatsApp the clinic</a></li>
                 <li><a href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="footer">Get directions</a></li>
-                <li>Clinic timings: {clinic.hours.display}</li>
+                {clinic.hours.rows.map((r) => <li key={r.days}>{r.days}: {r.time}</li>)}
               </ul>
             </address>
           </div>

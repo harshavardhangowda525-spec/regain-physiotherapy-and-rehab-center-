@@ -313,3 +313,16 @@ or secrets to hand over. Six months of complimentary maintenance is preserved.
 | Non-Chromium browsers not tested | Medium | 🟡 manual check on preview |
 | 2 services, photos, reviews, opening days, geo, Place ID, domain | — | 📋 client assets |
 | Original Vite source code unavailable; rebuilt on Next.js | Info | Approved design preserved; tokens and textures ported exactly |
+
+## Client answers — 22 Dec 2026 (applied)
+
+| Item | Change |
+|---|---|
+| Free consultation terms | Always free, at the clinic or at home; treatment after the consultation is charged (`clinic.offerTerms`). |
+| Experience line | "Senior physiotherapist · 9 yrs experience" confirmed — unchanged. |
+| Clinic hours | Mon–Fri 8:00–10:00 AM & 2:00–10:00 PM; Sat–Sun 9:00 AM–10:00 PM. One source (`clinic.hours`) drives the top-bar status ("Open now · until …" / "Closed now · opens …"), hours bar, footer, FAQ, booking slots and validation (no weekday 10 AM–2 PM slots; weekend from 9 AM), and 3 `OpeningHoursSpecification` entries in the schema. |
+| Home visit areas | Parappana Agrahara, Singasandra, Electronic City, Haralur Road, Hosa Road, Kudlu, HSR Layout, Sarjapura Road — shown on the Home Care page and in FAQs; no times or charges; call / WhatsApp. |
+| Photos | Client-supplied Returning to Sport and Home Care photos added (all nine cards now have photos). Clinic and professional photos still to come. |
+| Logo | Client's original logo, "PHYSICAL THERAPY" text cropped off; header, footer, favicon, apple icon, schema and OG image regenerated. Source is 554 px — a larger original would sharpen it. |
+
+Verification: tsc + eslint clean, vitest 34/34, e2e 102/102.

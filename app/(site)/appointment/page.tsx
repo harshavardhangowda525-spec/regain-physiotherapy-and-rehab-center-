@@ -29,7 +29,7 @@ export default function AppointmentPage() {
               <a className="contactRow" href={whatsappHref()} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="appointment_page"><WhatsApp size={22} /><span>Chat on WhatsApp<small>{clinic.phoneDisplay}</small></span></a>
               <a className="contactRow" href={maps.directions} target="_blank" rel="noopener" data-track="directions_click" data-loc="appointment_page"><Navigation /><span>Get directions<small>Opens Google Maps</small></span></a>
               <div className="contactRow"><MapPin /><span>{clinic.fullAddress}</span></div>
-              <div className="contactRow"><Clock /><span>{clinic.hours.display}<small>Clinic timings</small></span></div>
+              <div className="contactRow"><Clock /><span>{clinic.hours.rows.map((r) => <span key={r.days} style={{ display: 'block' }}>{r.days}: {r.time}</span>)}<small>Clinic timings · open 7 days</small></span></div>
             </div>
             <p className="note" style={{ marginTop: 18 }}>Your appointment is confirmed only when the clinic replies to you.</p>
           </div>

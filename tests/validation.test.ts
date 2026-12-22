@@ -3,7 +3,7 @@ import { addDays, appointmentMessage, cleanText, nowInIndia, normalisePhone, val
 
 // Fixed clock: 14 Dec 2026, 10:00 IST (04:30 UTC)
 const NOW = new Date('2026-12-14T04:30:00Z')
-const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '10:30', service: 'Muscular Physiotherapy', message: '' }
+const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '09:30', service: 'Muscular Physiotherapy', message: '' }
 
 describe('nowInIndia', () => {
   it('converts to IST', () => {
@@ -33,12 +33,21 @@ describe('validateEnquiry', () => {
   it('rejects dates beyond 90 days', () => expect(validateEnquiry({ ...ok, date: addDays('2026-12-14', 91) }, NOW).date).toBeTruthy())
   it('rejects times before opening', () => expect(validateEnquiry({ ...ok, time: '07:30' }, NOW).time).toBeTruthy())
   it('rejects times after last appointment', () => expect(validateEnquiry({ ...ok, time: '22:00' }, NOW).time).toBeTruthy())
+  it('rejects the weekday midday break (10 AM – 2 PM)', () => {
+    expect(validateEnquiry({ ...ok, time: '10:00' }, NOW).time).toBeTruthy()
+    expect(validateEnquiry({ ...ok, time: '12:00' }, NOW).time).toBeTruthy()
+    expect(validateEnquiry({ ...ok, time: '14:00' }, NOW).time).toBeUndefined()
+  })
+  it('uses weekend hours (9 AM – 10 PM) on Saturday and Sunday', () => {
+    expect(validateEnquiry({ ...ok, date: '2026-12-19', time: '08:30' }, NOW).time).toBeTruthy()
+    expect(validateEnquiry({ ...ok, date: '2026-12-20', time: '12:00' }, NOW).time).toBeUndefined()
+  })
   it('accepts the first and last slots', () => {
     expect(validateEnquiry({ ...ok, time: '08:00' }, NOW).time).toBeUndefined()
     expect(validateEnquiry({ ...ok, time: '21:30' }, NOW).time).toBeUndefined()
   })
   it('rejects a time that has passed today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '10:00' }, NOW).time).toBeTruthy())
-  it('accepts a later time today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '11:00' }, NOW).time).toBeUndefined())
+  it('accepts a later time today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '14:30' }, NOW).time).toBeUndefined())
   it('rejects unknown services', () => expect(validateEnquiry({ ...ok, service: 'Acupuncture' }, NOW).service).toBeTruthy())
   it('limits message length', () => expect(validateEnquiry({ ...ok, message: 'x'.repeat(501) }, NOW).message).toBeTruthy())
 })
@@ -57,7 +66,7 @@ describe('appointmentMessage (WhatsApp text)', () => {
     expect(msg).toContain('*Name:* Priya Sharma')
     expect(msg).toContain('*Mobile:* +91 98765 43210')
     expect(msg).toContain('*Preferred date:* Tuesday, 15 December 2026')
-    expect(msg).toContain('*Preferred time:* 10:30 AM')
+    expect(msg).toContain('*Preferred time:* 9:30 AM')
     expect(msg).toContain('*Service:* Muscular Physiotherapy')
     expect(msg).toContain('*Message:* Knee pain\n\nafter running')
   })

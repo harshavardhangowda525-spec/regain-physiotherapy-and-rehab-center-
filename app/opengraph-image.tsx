@@ -27,7 +27,7 @@ export default async function OgImage() {
           <span>·</span>
           <span>Dr. Anandharaj, BPT</span>
           <span>·</span>
-          <span>8:00 AM – 10:00 PM</span>
+          <span>Open 7 days</span>
         </div>
       </div>
     ),

@@ -766,3 +766,11 @@ a.contactRow:hover { border-color: var(--sea); background: #fff; transform: tran
   .quick .btn { font-size: .72rem; }
   .slots { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Clinic hours rows (22 Dec 2026) and home visit areas */
+.vItem.hours .hoursRow { display: block; font-size: .98rem; line-height: 1.4; }
+.vItem.hours .hoursRow small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6d8784; }
+.homeAreas { margin: 28px 0 8px; }
+.areaChips { list-style: none; padding: 0; margin: 10px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.areaChips li { padding: 6px 12px; border-radius: 999px; background: #e3f1ec; color: var(--ink); font-weight: 600; font-size: .9rem; }
+.homeAreas a { color: var(--sea); font-weight: 700; text-decoration: underline; }

@@ -68,6 +68,14 @@ export default async function ServicePage({ params }: PageProps<'/treatments/[sl
               </div>
             </div>
 
+            {s.slug === 'home-care-physiotherapy' && (
+              <div className="panel homeAreas" data-reveal>
+                <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><MapPin size={18} /> Home visit areas</h3>
+                <ul className="areaChips">{clinic.homeVisitAreas.map((a) => <li key={a}>{a}</li>)}</ul>
+                <p>The consultation at home is free; treatment after the consultation is charged. Call <a href={clinic.telHref} data-track="phone_click" data-loc="home_areas">{clinic.phoneDisplay}</a> or <a href={whatsappHref('Hello, I would like to ask about a home physiotherapy visit.')} target="_blank" rel="noopener" data-track="whatsapp_click" data-loc="home_areas">WhatsApp the clinic</a> to arrange a visit.</p>
+              </div>
+            )}
+
             <h2>Our general <em>approach</em></h2>
             <ol className="steps">{s.approach.map((a) => <li key={a}>{a}</li>)}</ol>
 

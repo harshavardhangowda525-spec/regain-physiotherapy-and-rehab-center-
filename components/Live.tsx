@@ -1,33 +1,34 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { clinic, maps } from '@/lib/site'
-import { nowInIndia } from '@/lib/validation'
+import { clinic, label12, maps, sessionsOn } from '@/lib/site'
+import { addDays, nowInIndia } from '@/lib/validation'
 import { Clock, MapPin } from './Icons'
 
-const OPEN = 8 * 60
-const CLOSE = 22 * 60
-const SCALE = [[0, '12 AM'], [8, '8 AM'], [12, '12 PM'], [18, '6 PM'], [22, '10 PM']] as const
+const SCALE = [[0, '12 AM'], [8, '8 AM'], [14, '2 PM'], [22, '10 PM']] as const
 
-/**
- * Whether the clinic is open at this moment (India time). Days of operation are not confirmed yet,
- * so until `clinic.hours.days` is set the confirmed 8 AM – 10 PM timings are applied to every day.
- */
+/** Whether the clinic is open at this moment (India time), using the weekday / weekend sessions. */
 export function isClinicOpen(date: Date = new Date()) {
-  const days = clinic.hours.days
-  if (days) {
-    const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(date)
-    if (!days.includes(weekday)) return false
-  }
-  const m = nowInIndia(date).minutes
-  return m >= OPEN && m < CLOSE
+  const { date: d, minutes } = nowInIndia(date)
+  return sessionsOn(d).some(([a, b]) => minutes >= a && minutes < b)
+}
+
+/** Status line: "Open now · until 10:00 AM" or "Closed now · opens 2:00 PM" / "opens tomorrow 8:00 AM". */
+export function statusText(date: Date = new Date()) {
+  const { date: d, minutes } = nowInIndia(date)
+  const today = sessionsOn(d)
+  const cur = today.find(([a, b]) => minutes >= a && minutes < b)
+  if (cur) return `Open now · until ${label12(cur[1])}`
+  const later = today.find(([a]) => a > minutes)
+  if (later) return `Closed now · opens ${label12(later[0])}`
+  return `Closed now · opens tomorrow ${label12(sessionsOn(addDays(d, 1))[0][0])}`
 }
 
 /** Minutes since midnight in India and the open state, refreshed every minute (client only; null before mount). */
 function useIndiaMinutes() {
-  const [state, setState] = useState<{ m: number; open: boolean } | null>(null)
+  const [state, setState] = useState<{ m: number; open: boolean; date: string; text: string } | null>(null)
   useEffect(() => {
-    const tick = () => setState({ m: nowInIndia().minutes, open: isClinicOpen() })
+    const tick = () => { const n = nowInIndia(); setState({ m: n.minutes, open: isClinicOpen(), date: n.date, text: statusText() }) }
     tick()
     const t = window.setInterval(tick, 60_000)
     return () => window.clearInterval(t)
@@ -39,7 +40,7 @@ function useIndiaMinutes() {
 export function TopBar() {
   const now = useIndiaMinutes()
   const open = !!now?.open
-  const text = now === null ? `Clinic timings · ${clinic.hours.display}` : open ? 'Open now · until 10:00 PM' : 'Closed now · clinic hours 8:00 AM – 10:00 PM'
+  const text = now === null ? 'Open 7 days · Mon–Fri 8–10 AM & 2–10 PM · Sat–Sun 9 AM–10 PM' : now.text
   return (
     <div className="topbar">
       <div className="wrap">
@@ -65,12 +66,12 @@ export function HoursItem() {
       <div>
         <span className="ic"><Clock size={22} /></span>
         <div>
-          <b>{clinic.hours.display}</b>
+          {clinic.hours.rows.map((r) => <b key={r.days} className="hoursRow"><small>{r.days}</small> {r.time}</b>)}
           <span className="hoursNote">{m === null ? 'Clinic timings' : open ? 'Open now' : 'Closed now'}</span>
         </div>
       </div>
       <span className="hoursBar" aria-hidden>
-        <i />
+        {sessionsOn(now?.date ?? '2026-12-21').map(([a, b]) => <i key={a} style={{ left: `${(a / 1440) * 100}%`, width: `${((b - a) / 1440) * 100}%` }} />)}
         {m !== null && <u style={{ left: `calc(${(m / 1440) * 100}% - 1.5px)` }} />}
       </span>
       <span className="hoursScale" aria-hidden>

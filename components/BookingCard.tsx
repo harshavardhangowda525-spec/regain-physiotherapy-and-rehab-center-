@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GENERAL_OPTION, LEGACY_SLUGS, services, serviceOptions } from '@/lib/services'
-import { clinic, whatsappHref } from '@/lib/site'
+import { clinic, hoursOn, isBookable, label12, whatsappHref } from '@/lib/site'
 import { track, trackLeadOnce } from '@/lib/analytics'
 import { LIMITS, MAX_DAYS_AHEAD, addDays, appointmentMessage, nowInIndia, validateEnquiry, type EnquiryInput, type FieldErrors } from '@/lib/validation'
 import { Gift, Phone, Shield, WhatsApp } from './Icons'
@@ -20,10 +20,6 @@ const PARTS = [
 type PartId = (typeof PARTS)[number]['id']
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-const label12 = (m: number) => {
-  const h = Math.floor(m / 60)
-  return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
-}
 const dayParts = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`)
   const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-IN', { timeZone: 'UTC', ...o })
@@ -87,7 +83,7 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
   const slots = useMemo(() => {
     const p = PARTS.find((x) => x.id === part)!
     const out: { value: string; label: string; disabled: boolean }[] = []
-    for (let m = p.from; m <= p.to; m += 30) out.push({ value: hhmm(m), label: label12(m), disabled: !!now && date === now.date && m < now.minutes + 30 })
+    for (let m = p.from; m <= p.to; m += 30) if (!date || isBookable(date, m)) out.push({ value: hhmm(m), label: label12(m), disabled: !!now && date === now.date && m < now.minutes + 30 })
     return out
   }, [part, date, now])
 
@@ -204,7 +200,7 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
         </fieldset>
 
         <fieldset className="step">
-          <legend className="stepLbl">3 · Pick a time <i>{clinic.hours.display}</i></legend>
+          <legend className="stepLbl">3 · Pick a time <i>{date ? hoursOn(date) : clinic.hours.display}</i></legend>
           <div className="tabs" role="tablist" aria-label="Part of day">
             {PARTS.map((p) => (
               <button key={p.id} type="button" role="tab" aria-selected={part === p.id} onClick={() => setPart(p.id)}>{p.label}</button>
@@ -212,7 +208,7 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
           </div>
           <div className="slots" role="radiogroup" aria-label="Time" aria-describedby={errors.time ? id('time-err') : undefined}>
             {slots.map((s, i) => (
-              <button key={s.value} type="button" role="radio" aria-checked={time === s.value} className="opt" disabled={s.disabled} data-field={i === 0 ? 'time' : undefined} onClick={() => { start(); setTime(s.value); clearErr('time') }}>
+              <button key={s.value} type="button" role="radio" aria-checked={time === s.value} className="opt" disabled={s.disabled} data-field={i === slots.findIndex((x) => !x.disabled) ? 'time' : undefined} onClick={() => { start(); setTime(s.value); clearErr('time') }}>
                 {s.label}
               </button>
             ))}

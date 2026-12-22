@@ -2,7 +2,7 @@
  * Appointment request validation and the WhatsApp message it produces.
  * Runs entirely in the browser — the website stores nothing. Pure functions.
  */
-import { clinic } from './site'
+import { clinic, isBookable, hoursOn } from './site'
 import { serviceOptions } from './services'
 
 export const TIMEZONE = 'Asia/Kolkata'
@@ -90,8 +90,8 @@ export function validateField<K extends keyof EnquiryInput>(field: K, input: Enq
     case 'time': {
       if (!/^\d{2}:\d{2}$/.test(input.time)) return 'Please choose a preferred time.'
       const t = toMinutes(input.time)
-      if (t < toMinutes(clinic.hours.opens) || t > toMinutes(clinic.lastAppointment))
-        return `Please choose a time between 8:00 AM and 9:30 PM (clinic hours ${clinic.hours.display}).`
+      if (/^\d{4}-\d{2}-\d{2}$/.test(input.date) && !isBookable(input.date, t))
+        return `Please choose a time within clinic hours on that day (${hoursOn(input.date)}; last appointment 30 minutes before closing).`
       if (input.date === today.date && t < today.minutes + 30) return 'That time has passed today — please choose a later time or another day.'
       return
     }

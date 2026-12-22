@@ -1,3 +1,4 @@
+import { clinic } from './site'
 /**
  * Physiotherapy services — the NINE services confirmed by the client on 21 Dec 2026,
  * in the client's order. "Not sure / General" is a booking option, not a service.
@@ -208,7 +209,7 @@ export const services: Service[] = [
       { q: 'Can I bring my training shoes?', a: 'Yes — bringing the shoes you train in can be helpful when looking at running or sport-specific movement.' },
     ],
     related: ['sports-injury', 'post-surgical-rehabilitation', 'muscular-physiotherapy'],
-    photo: photo('returning-to-sport', 870, 800, 'Athlete performing a single-leg hop test on marked flooring in a rehabilitation gym', '45% 12%'),
+    photo: photo('returning-to-sport', 1024, 1024, 'Athletes doing box squats and cutting drills on a training turf, watched by a coach, under the words Rehab, Return to Sport and Performance', '50% 42%'),
     art: 'sprint',
   },
   {
@@ -381,7 +382,7 @@ export const services: Service[] = [
     seoDescription:
       'Ask Regain Physiotherapy & Rehab, Parappana Agrahara, Bangalore about home care physiotherapy — physiotherapy visits at home for people who find travel difficult.',
     summary:
-      'When travelling to the clinic is difficult, physiotherapy can come to you. Call or WhatsApp the clinic to ask about home visits.',
+      'When travelling to the clinic is difficult, physiotherapy can come to you — in Parappana Agrahara, HSR Layout, Electronic City and nearby areas. Call or WhatsApp to arrange a visit.',
     intro:
       'Home care physiotherapy brings physiotherapy to your home — helpful when travelling to the clinic is difficult, for example after surgery, during a long illness or for older family members. Sessions can work on the tasks that matter in your own home, such as getting in and out of bed, walking between rooms or managing steps.',
     conditions: [
@@ -406,11 +407,11 @@ export const services: Service[] = [
       'A family member or carer is welcome to be present',
     ],
     faqs: [
-      { q: 'Which areas do you visit?', a: 'Please call or WhatsApp the clinic to ask whether a home visit is possible at your address.' },
-      { q: 'How do I arrange a home visit?', a: 'Call or WhatsApp the clinic. They will discuss your needs and let you know what is possible.' },
+      { q: 'Which areas do you visit?', a: `Home visits are available in ${clinic.homeVisitAreas.join(', ')}. Call or WhatsApp the clinic to arrange a visit.` },
+      { q: 'How do I arrange a home visit?', a: 'Call or WhatsApp the clinic. The physiotherapy consultation at home is free; treatment after the consultation is charged.' },
     ],
     related: ['geriatric-physiotherapy', 'post-surgical-rehabilitation', 'neuro-rehabilitation'],
-    photo: null,
+    photo: photo('home-care-physiotherapy', 1200, 800, 'Physiotherapist explaining exercises to an older man and his son at home, with a walking frame beside them', '50% 40%'),
     art: 'home',
   },
 ]

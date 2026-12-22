@@ -12,7 +12,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'What are the clinic timings?',
-    a: `Clinic timings are ${clinic.hours.display}. Please call ahead if you are planning to visit at short notice.`,
+    a: `The clinic is open 7 days: Monday to Friday 8:00–10:00 AM and 2:00–10:00 PM, and Saturday and Sunday 9:00 AM–10:00 PM. Please call ahead if you are planning to visit at short notice.`,
   },
   {
     q: 'Who will I see at Regain?',
@@ -28,7 +28,7 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Do you offer physiotherapy at home?',
-    a: `Yes — Home Care Physiotherapy is one of the clinic’s services. Call ${clinic.phoneDisplay} or WhatsApp the clinic to ask about a home visit at your address.`,
+    a: `Yes. Home visits are available in ${clinic.homeVisitAreas.join(', ')}. The consultation at home is free; treatment after it is charged. Call ${clinic.phoneDisplay} or WhatsApp the clinic to arrange a visit.`,
   },
   {
     q: 'Where is Regain located?',
