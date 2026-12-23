@@ -340,3 +340,5 @@ Verification: tsc + eslint clean, vitest 34/34, e2e 102/102.
 | Coming from client | Clinic photo, professional photo, patient testimonial video (needs the patient's written consent before publishing). |
 
 Verification: tsc + eslint clean, vitest 35/35, e2e 104/104.
+
+**Production (23 Dec 2026, on the user's go-ahead):** commit ddf65e5 built with the production target as `dpl_CyaKi8eCGgPpwbJ8SdrCyiE1eNkG` (READY) and serves https://regain-physiotherapy-rehab.vercel.app. Checked live: the `/appointment` HTML has "Pick a start time" and "each session is 1 hour", and the paediatric page has both new points and no longer has the removed ones.
