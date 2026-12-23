@@ -3,7 +3,7 @@ import { addDays, appointmentMessage, cleanText, nowInIndia, normalisePhone, val
 
 // Fixed clock: 14 Dec 2026, 10:00 IST (04:30 UTC)
 const NOW = new Date('2026-12-14T04:30:00Z')
-const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '09:30', service: 'Muscular Physiotherapy', message: '' }
+const ok: EnquiryInput = { name: 'Priya Sharma', phone: '9876543210', date: '2026-12-15', time: '09:00', service: 'Muscular Physiotherapy', message: '' }
 
 describe('nowInIndia', () => {
   it('converts to IST', () => {
@@ -44,7 +44,12 @@ describe('validateEnquiry', () => {
   })
   it('accepts the first and last slots', () => {
     expect(validateEnquiry({ ...ok, time: '08:00' }, NOW).time).toBeUndefined()
-    expect(validateEnquiry({ ...ok, time: '21:30' }, NOW).time).toBeUndefined()
+    expect(validateEnquiry({ ...ok, time: '21:00' }, NOW).time).toBeUndefined()
+  })
+  it('needs a full 1-hour session before each closing time', () => {
+    expect(validateEnquiry({ ...ok, time: '09:30' }, NOW).time).toBeTruthy() // would run past 10 AM
+    expect(validateEnquiry({ ...ok, time: '21:30' }, NOW).time).toBeTruthy() // would run past 10 PM
+    expect(validateEnquiry({ ...ok, date: '2026-12-19', time: '21:00' }, NOW).time).toBeUndefined()
   })
   it('rejects a time that has passed today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '10:00' }, NOW).time).toBeTruthy())
   it('accepts a later time today', () => expect(validateEnquiry({ ...ok, date: '2026-12-14', time: '14:30' }, NOW).time).toBeUndefined())
@@ -66,13 +71,13 @@ describe('appointmentMessage (WhatsApp text)', () => {
     expect(msg).toContain('*Name:* Priya Sharma')
     expect(msg).toContain('*Mobile:* +91 98765 43210')
     expect(msg).toContain('*Preferred date:* Tuesday, 15 December 2026')
-    expect(msg).toContain('*Preferred time:* 9:30 AM')
+    expect(msg).toContain('*Preferred time:* 9:00 AM – 10:00 AM (1-hour session)')
     expect(msg).toContain('*Service:* Muscular Physiotherapy')
     expect(msg).toContain('*Message:* Knee pain\n\nafter running')
   })
   it('formats evening times and omits an empty message', () => {
-    const m = appointmentMessage({ ...ok, time: '21:30' })
-    expect(m).toContain('9:30 PM')
+    const m = appointmentMessage({ ...ok, time: '21:00' })
+    expect(m).toContain('9:00 PM – 10:00 PM')
     expect(m).not.toContain('*Message:*')
   })
   it('starts with a greeting to the clinic', () => expect(msg.startsWith('Hello Regain Physiotherapy & Rehab')).toBe(true))

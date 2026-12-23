@@ -259,7 +259,7 @@ export const services: Service[] = [
     heading: 'Paediatric Physiotherapy in Parappana Agrahara',
     seoTitle: 'Paediatric Physiotherapy (Children) in Parappana Agrahara | Regain',
     seoDescription:
-      'Physiotherapy for children at Regain Physiotherapy & Rehab, Parappana Agrahara, Bangalore — play-based assessment of movement, balance and strength.',
+      'Physiotherapy for children at Regain Physiotherapy & Rehab, Parappana Agrahara, Bangalore — rehabilitation for cerebral palsy, muscular dystrophy and developmental delay, and play-based work on movement, balance and strength.',
     summary:
       'Children move, play and grow in their own way. Paediatric physiotherapy uses play-based activities to look at movement, balance and strength.',
     intro:
@@ -267,8 +267,8 @@ export const services: Service[] = [
     conditions: [
       'Concerns about movement, balance or coordination',
       'Rehabilitation after a childhood injury or fracture',
-      'Muscle weakness or stiffness affecting play or school activities',
-      'Support alongside the advice of your child’s doctor',
+      'Rehabilitation for children diagnosed with cerebral palsy, muscular dystrophy or developmental delay',
+      'Specific sports training and cupping therapy',
     ],
     whoMayBenefit: [
       'Babies, children and teenagers',

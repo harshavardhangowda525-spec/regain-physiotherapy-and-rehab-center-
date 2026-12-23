@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GENERAL_OPTION, LEGACY_SLUGS, services, serviceOptions } from '@/lib/services'
-import { clinic, hoursOn, isBookable, label12, whatsappHref } from '@/lib/site'
+import { clinic, hoursOn, isBookable, label12, sessionLabel, whatsappHref } from '@/lib/site'
 import { track, trackLeadOnce } from '@/lib/analytics'
 import { LIMITS, MAX_DAYS_AHEAD, addDays, appointmentMessage, nowInIndia, validateEnquiry, type EnquiryInput, type FieldErrors } from '@/lib/validation'
 import { Gift, Phone, Shield, WhatsApp } from './Icons'
@@ -15,10 +15,11 @@ const DAYS_SHOWN = 14
 const PARTS = [
   { id: 'm', label: 'Morning', from: 8 * 60, to: 11 * 60 + 30 },
   { id: 'a', label: 'Afternoon', from: 12 * 60, to: 16 * 60 + 30 },
-  { id: 'e', label: 'Evening', from: 17 * 60, to: 21 * 60 + 30 },
+  { id: 'e', label: 'Evening', from: 17 * 60, to: 21 * 60 },
 ] as const
 type PartId = (typeof PARTS)[number]['id']
 
+const toMin = (v: string) => Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5))
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 const dayParts = (iso: string) => {
   const d = new Date(`${iso}T00:00:00Z`)
@@ -67,7 +68,7 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
   // Browser-only values (IST clock, ?service=) are read after mount so the HTML stays deterministic.
   useEffect(() => {
     const t = nowInIndia()
-    const firstDay = t.minutes >= 21 * 60 ? addDays(t.date, 1) : t.date
+    const firstDay = t.minutes >= 20 * 60 + 30 ? addDays(t.date, 1) : t.date
     const q = new URLSearchParams(window.location.search).get('service') || ''
     const svc = services.find((s) => s.slug === (LEGACY_SLUGS[q] || q))
     const m = firstDay === t.date ? t.minutes + 30 : 0
@@ -140,7 +141,7 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
         <dl className="summary" aria-label="Your appointment request">
           <div><dt>Treatment</dt><dd>{v.service}</dd></div>
           <div><dt>Day</dt><dd>{dp.long}</dd></div>
-          <div><dt>Time</dt><dd>{label12(h * 60 + m)}</dd></div>
+          <div><dt>Time</dt><dd>{sessionLabel(h * 60 + m)} <small>(1 hour)</small></dd></div>
         </dl>
         <p className="note">WhatsApp should have opened with your request ready to send. It’s a request, not a confirmed booking — the clinic will reply to confirm.</p>
         <div className="sentActions">
@@ -200,19 +201,24 @@ export function BookingCard({ location: formLocation = 'home_hero', headingLevel
         </fieldset>
 
         <fieldset className="step">
-          <legend className="stepLbl">3 · Pick a time <i>{date ? hoursOn(date) : clinic.hours.display}</i></legend>
+          <legend className="stepLbl stack">3 · Pick a start time <i>{date ? hoursOn(date) : clinic.hours.display} · each session is 1 hour</i></legend>
           <div className="tabs" role="tablist" aria-label="Part of day">
             {PARTS.map((p) => (
               <button key={p.id} type="button" role="tab" aria-selected={part === p.id} onClick={() => setPart(p.id)}>{p.label}</button>
             ))}
           </div>
           <div className="slots" role="radiogroup" aria-label="Time" aria-describedby={errors.time ? id('time-err') : undefined}>
-            {slots.map((s, i) => (
-              <button key={s.value} type="button" role="radio" aria-checked={time === s.value} className="opt" disabled={s.disabled} data-field={i === slots.findIndex((x) => !x.disabled) ? 'time' : undefined} onClick={() => { start(); setTime(s.value); clearErr('time') }}>
-                {s.label}
-              </button>
-            ))}
+            {slots.map((s, i) => {
+              // A 1-hour session also covers the next half-hour start, shown as part of the chosen hour.
+              const covered = !!time && s.value !== time && toMin(s.value) > toMin(time) && toMin(s.value) < toMin(time) + clinic.sessionMinutes
+              return (
+                <button key={s.value} type="button" role="radio" aria-checked={time === s.value} aria-label={sessionLabel(toMin(s.value))} className={`opt${covered ? ' covered' : ''}`} disabled={s.disabled} data-field={i === slots.findIndex((x) => !x.disabled) ? 'time' : undefined} onClick={() => { start(); setTime(s.value); clearErr('time') }}>
+                  {s.label}
+                </button>
+              )
+            })}
           </div>
+          {time && !errors.time ? <p className="sessionNote" aria-live="polite">Your session: <b>{sessionLabel(toMin(time))}</b> (1 hour)</p> : null}
           {errText('time')}
         </fieldset>
 

@@ -328,3 +328,15 @@ or secrets to hand over. Six months of complimentary maintenance is preserved.
 Verification: tsc + eslint clean, vitest 34/34, e2e 102/102.
 
 **Production (22 Dec 2026, on the user's go-ahead):** commit 1fd11dd built with the production target as `dpl_J5HS26VTm7nad85Q1KTkpiqhWpS4` (READY). It serves https://regain-physiotherapy-rehab.vercel.app, and the new content was checked live. Pages are still `noindex` by design until the final domain is connected and `NEXT_PUBLIC_ALLOW_INDEXING=true` is set (see DEPLOYMENT.md).
+
+## Client feedback — 22/23 Dec 2026 (night)
+
+| Request | Done |
+|---|---|
+| Sessions last 1 hour; a 6:00 PM booking must also block 6:30 PM | `clinic.sessionMinutes = 60`. Start times stay every 30 minutes, but a session must finish before each closing time, so the last starts are 9:00 AM (weekdays) and 9:00 PM. Choosing 6:00 PM marks 6:30 PM as part of the same hour and shows "Your session: 6:00 PM – 7:00 PM (1 hour)". The WhatsApp request says "6:00 PM – 7:00 PM (1-hour session)". |
+| Blocking a slot for **other** patients once someone books | **Not done:** the site has no booking database (WhatsApp hand-off by design), so it cannot know about other people's requests. This needs a booking backend plus a way for the clinic to confirm or release slots, and it is the user's decision. |
+| Paediatric: replace the last two conditions | "Rehabilitation for children diagnosed with cerebral palsy, muscular dystrophy or developmental delay" and "Specific sports training and cupping therapy". The SEO description was updated to match. |
+| Time label overflowing beside "Pick a time" on phones | The label now sits on its own line: "3 · Pick a start time", then the day's hours and "each session is 1 hour". |
+| Coming from client | Clinic photo, professional photo, patient testimonial video (needs the patient's written consent before publishing). |
+
+Verification: tsc + eslint clean, vitest 35/35, e2e 104/104.

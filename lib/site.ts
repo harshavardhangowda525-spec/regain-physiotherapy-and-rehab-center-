@@ -42,8 +42,8 @@ export const clinic = {
       { days: ['Saturday', 'Sunday'], opens: '09:00', closes: '22:00' },
     ],
   },
-  /** Minutes before closing that the last appointment may start. */
-  lastSlotBeforeClose: 30,
+  /** Client-confirmed 22 Dec 2026: every physiotherapy session lasts one hour; start times are every 30 minutes. */
+  sessionMinutes: 60,
   doctor: {
     name: 'Dr. Anandharaj',
     qualification: 'BPT',
@@ -79,9 +79,9 @@ export function sessionsOn(isoDate: string): [number, number][] {
   return list.map(([a, b]) => [toMin(a), toMin(b)])
 }
 
-/** Whether an appointment may start at `minutes` on `isoDate` (inside a session, before the last slot). */
+/** Whether a one-hour session may start at `minutes` on `isoDate` (it must finish before that opening block closes). */
 export const isBookable = (isoDate: string, minutes: number) =>
-  sessionsOn(isoDate).some(([a, b]) => minutes >= a && minutes <= b - clinic.lastSlotBeforeClose)
+  sessionsOn(isoDate).some(([a, b]) => minutes >= a && minutes + clinic.sessionMinutes <= b)
 
 /** 12-hour label for minutes since midnight, e.g. 840 → "2:00 PM". */
 export const label12 = (m: number) => {
@@ -90,6 +90,9 @@ export const label12 = (m: number) => {
 }
 
 /** Short hours line for one date, e.g. "8:00–10:00 AM & 2:00–10:00 PM". */
+/** "6:00 PM – 7:00 PM" for a session starting at `minutes`. */
+export const sessionLabel = (minutes: number) => `${label12(minutes)} – ${label12(minutes + clinic.sessionMinutes)}`
+
 export const hoursOn = (isoDate: string) => sessionsOn(isoDate).map(([a, b]) => `${label12(a)} – ${label12(b)}`).join(' & ')
 
 export const whatsappHref = (message: string = clinic.whatsappMessage) =>

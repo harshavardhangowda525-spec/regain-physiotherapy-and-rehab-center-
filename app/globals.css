@@ -774,3 +774,9 @@ a.contactRow:hover { border-color: var(--sea); background: #fff; transform: tran
 .areaChips { list-style: none; padding: 0; margin: 10px 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .areaChips li { padding: 6px 12px; border-radius: 999px; background: #e3f1ec; color: var(--ink); font-weight: 600; font-size: .9rem; }
 .homeAreas a { color: var(--sea); font-weight: 700; text-decoration: underline; }
+
+/* Booking: time label on its own line; 1-hour session covers the next half-hour start (23 Dec 2026) */
+.stepLbl.stack { flex-direction: column; align-items: flex-start; gap: 3px; }
+.stepLbl.stack i { font-size: .78rem; color: #5b7673; }
+.slots .opt.covered { background: #d7efe8; border-color: #8fd0bf; color: var(--ink); }
+.sessionNote { margin: 9px 0 0; font-size: .84rem; color: #3f5e5a; }

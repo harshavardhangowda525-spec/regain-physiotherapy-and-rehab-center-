@@ -2,7 +2,7 @@
  * Appointment request validation and the WhatsApp message it produces.
  * Runs entirely in the browser — the website stores nothing. Pure functions.
  */
-import { clinic, isBookable, hoursOn } from './site'
+import { clinic, isBookable, hoursOn, sessionLabel } from './site'
 import { serviceOptions } from './services'
 
 export const TIMEZONE = 'Asia/Kolkata'
@@ -91,7 +91,7 @@ export function validateField<K extends keyof EnquiryInput>(field: K, input: Enq
       if (!/^\d{2}:\d{2}$/.test(input.time)) return 'Please choose a preferred time.'
       const t = toMinutes(input.time)
       if (/^\d{4}-\d{2}-\d{2}$/.test(input.date) && !isBookable(input.date, t))
-        return `Please choose a time within clinic hours on that day (${hoursOn(input.date)}; last appointment 30 minutes before closing).`
+        return `Please choose a time within clinic hours on that day (${hoursOn(input.date)}). Each session is 1 hour, so the last start is 1 hour before closing.`
       if (input.date === today.date && t < today.minutes + 30) return 'That time has passed today — please choose a later time or another day.'
       return
     }
@@ -118,11 +118,6 @@ export function validateEnquiry(input: EnquiryInput, now: Date = new Date()): Fi
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-const formatTime = (hhmm: string) => {
-  const m = toMinutes(hhmm)
-  const h = Math.floor(m / 60)
-  return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
-}
 
 /** The text pre-filled in WhatsApp. Plain text only; WhatsApp renders *bold*. */
 export function appointmentMessage(input: EnquiryInput): string {
@@ -134,7 +129,7 @@ export function appointmentMessage(input: EnquiryInput): string {
     `*Name:* ${cleanText(input.name, LIMITS.name)}`,
     `*Mobile:* ${phone ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` : cleanText(input.phone, 20)}`,
     `*Preferred date:* ${formatDate(input.date)}`,
-    `*Preferred time:* ${formatTime(input.time)}`,
+    `*Preferred time:* ${sessionLabel(toMinutes(input.time))} (1-hour session)`,
     `*Service:* ${cleanText(input.service, 80)}`,
   ]
   if (message) lines.push(`*Message:* ${message}`)

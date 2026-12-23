@@ -122,7 +122,9 @@ await page.fill('input[name=phone]', phone)
 await page.locator('.dayOpt').nth(2).click()
 const tomorrow = await page.locator('.dayOpt').nth(2).getAttribute('aria-label')
 await page.getByRole('tab', { name: 'Evening' }).click()
-await page.getByRole('radio', { name: '6:30 PM' }).click()
+await page.getByRole('radio', { name: '6:30 PM – 7:30 PM' }).click()
+check('1-hour session: next half-hour shown as covered', (await page.locator('.sessionNote').innerText()).includes('6:30 PM – 7:30 PM') && (await page.locator('.slots .opt.covered').innerText()).trim() === '7:00 PM' && (await page.locator('.slots .opt').allInnerTexts()).at(-1).trim() === '9:00 PM')
+check('Paediatric conditions updated', await (async () => { const p2 = await page.context().newPage(); await p2.goto(BASE + '/treatments/paediatric-physiotherapy'); const t = await p2.locator('main').innerText(); await p2.close(); return t.includes('cerebral palsy, muscular dystrophy or developmental delay') && t.includes('Specific sports training and cupping therapy') && !t.includes('Muscle weakness or stiffness affecting play') })())
 await page.getByRole('button', { name: /Add a note/ }).click()
 await page.fill('textarea[name=message]', 'Evenings work best.')
 const sent = []
@@ -137,7 +139,7 @@ const waText = waUrl.searchParams.get('text') || ''
 check('Opens WhatsApp to the clinic number', waUrl.host === 'wa.me' && waUrl.pathname === '/919789601588', waUrl.origin + waUrl.pathname)
 check('WhatsApp message carries the appointment details',
   waText.includes(`*Name:* ${patient}`) && waText.includes(`*Mobile:* +91 ${phone.slice(0, 5)} ${phone.slice(5)}`) &&
-  waText.includes('*Preferred time:* 6:30 PM') && waText.includes('*Service:* Returning to Sport') && waText.includes('*Message:* Evenings work best.') && waText.includes('*Preferred date:*'),
+  waText.includes('*Preferred time:* 6:30 PM – 7:30 PM (1-hour session)') && waText.includes('*Service:* Returning to Sport') && waText.includes('*Message:* Evenings work best.') && waText.includes('*Preferred date:*'),
   JSON.stringify(waText))
 await popup.close()
 await page.locator('.bookCard.sent').waitFor({ timeout: 8000 })
