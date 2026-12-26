@@ -350,3 +350,5 @@ Verification: tsc + eslint clean, vitest 35/35, e2e 104/104.
 - Originals kept in `design/client-photos-2026-12-26/`.
 
 Verification: tsc + eslint clean, vitest 35/35, e2e 106/106 (adds six distinct gallery photos and the doctor photo loading).
+
+**Production (26 Dec 2026, on the user's go-ahead):** commit 6b32615 built with the production target as `dpl_AsUwpaftmV36oHDyYAScM66jrCWr` (READY) and serves https://regain-physiotherapy-rehab.vercel.app. Checked live: the homepage HTML has the "Inside the clinic" gallery with all six clinic photos and Dr. Anandharaj's photo, and the monogram placeholder is gone.
