@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { clinic, maps, whatsappHref } from '@/lib/site'
 import { googleReviews } from '@/lib/reviews'
@@ -52,8 +53,7 @@ export function DoctorPortrait() {
     <div className="portraitWrap" data-reveal="scale">
       <div className="portrait">
         {d.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={d.photo} alt={`${d.name}, ${d.qualification}, physiotherapist at ${clinic.name}`} />
+          <Image src={d.photo} alt={`${d.name}, ${d.qualification}, senior physiotherapist at ${clinic.name}`} fill sizes="(max-width: 1020px) 90vw, 460px" style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
         ) : (
           <div className="monogram" aria-hidden>
             <div>

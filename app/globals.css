@@ -780,3 +780,9 @@ a.contactRow:hover { border-color: var(--sea); background: #fff; transform: tran
 .stepLbl.stack i { font-size: .78rem; color: #5b7673; }
 .slots .opt.covered { background: #d7efe8; border-color: #8fd0bf; color: var(--ink); }
 .sessionNote { margin: 9px 0 0; font-size: .84rem; color: #3f5e5a; }
+
+/* Clinic gallery (26 Dec 2026): even 3-column grid of equal 4:3 tiles, so six photos fill two clean rows */
+.galleryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+.galleryGrid button { aspect-ratio: 4 / 3; }
+.galleryGrid button:nth-child(5n + 1) { grid-column: auto; grid-row: auto; }
+@media (max-width: 760px) { .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .galleryGrid figcaption { font-size: .7rem; padding: 4px 9px; left: 8px; bottom: 8px; } }

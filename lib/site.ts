@@ -56,7 +56,8 @@ export const clinic = {
     /** Client-supplied biography (grammar only edited). */
     bio: 'Regain Physiotherapy & Rehab is a physiotherapy and rehabilitation clinic located in Parappana Agrahara, Bengaluru. It is led by Dr. Anandharaj, a senior physiotherapist. Dr. Anandharaj has 9 years of experience working in hospitals across India. He has served in Coimbatore and Palani in Tamil Nadu, and Dehradun and Mussoorie in Uttarakhand. For the last 2 years, he has been successfully running the Regain Physiotherapy clinic in Parappana Agrahara, Bengaluru.',
     /** Path under /public to the doctor's genuine photograph, once supplied. */
-    photo: null as null | string,
+    /** Genuine photo supplied by the client (26 Dec 2026). */
+    photo: '/doctor/dr-anandharaj.webp' as null | string,
   },
   /** Verified Google Maps coordinates — not supplied yet, so never guessed. */
   geo: null as null | { latitude: number; longitude: number },

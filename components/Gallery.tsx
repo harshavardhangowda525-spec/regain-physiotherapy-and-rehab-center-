@@ -34,7 +34,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
       <div className="galleryGrid">
         {photos.map((ph, n) => (
           <button key={ph.src} onClick={() => { setI(n); setZoom(false); ref.current?.showModal() }} aria-label={`Open photo: ${ph.alt}`} data-reveal>
-            <Image src={ph.src} alt={ph.alt} fill sizes="(max-width: 760px) 50vw, 25vw" style={{ objectFit: 'cover' }} />
+            <Image src={ph.src} alt={ph.alt} fill sizes="(max-width: 760px) 50vw, 33vw" style={{ objectFit: 'cover', objectPosition: ph.focus || '50% 50%' }} />
             <figcaption>{ph.category}</figcaption>
           </button>
         ))}

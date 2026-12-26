@@ -1,3 +1,4 @@
+import { gallery } from './gallery'
 /** JSON-LD builders — only verified facts from lib/site.ts are emitted. */
 import { SITE_URL, clinic, maps } from './site'
 import { services, type Service } from './services'
@@ -12,7 +13,7 @@ export function clinicSchema() {
     name: clinic.name,
     url: SITE_URL,
     telephone: clinic.phoneE164,
-    image: `${SITE_URL}/opengraph-image`,
+    image: [`${SITE_URL}/opengraph-image`, ...gallery.map((g) => `${SITE_URL}${g.src}`)],
     logo: `${SITE_URL}/brand/regain-logo.png`,
     medicalSpecialty: 'Physiotherapy',
     address: {

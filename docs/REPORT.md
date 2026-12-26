@@ -342,3 +342,11 @@ Verification: tsc + eslint clean, vitest 34/34, e2e 102/102.
 Verification: tsc + eslint clean, vitest 35/35, e2e 104/104.
 
 **Production (23 Dec 2026, on the user's go-ahead):** commit ddf65e5 built with the production target as `dpl_CyaKi8eCGgPpwbJ8SdrCyiE1eNkG` (READY) and serves https://regain-physiotherapy-rehab.vercel.app. Checked live: the `/appointment` HTML has "Pick a start time" and "each session is 1 hour", and the paediatric page has both new points and no longer has the removed ones.
+
+## Clinic photos and doctor photo — 26 Dec 2026
+
+- **Gallery ("Inside the clinic" on the homepage):** six genuine clinic photos supplied by the client: clinic interior, treatment room, consultation room, two exercise-area views and the signboard. The client sent nine files. Two were byte-identical copies of the treatment room (same MD5), so only one is used, and the two doctor portraits went to the profile instead. Photos are resized to WebP with EXIF/GPS stripped, shown in an even 3-column grid of 4:3 tiles (2 columns on phones) with per-photo focus points and the existing lightbox. They are also listed as `image` in the clinic's structured data.
+- **Doctor photo:** of the two standing portraits, the one with natural, even lighting is used (the other has a strong purple cast). It replaces the monogram on the homepage profile, the About page and /dr-anandharaj, and becomes the Person schema `image`.
+- Originals kept in `design/client-photos-2026-12-26/`.
+
+Verification: tsc + eslint clean, vitest 35/35, e2e 106/106 (adds six distinct gallery photos and the doctor photo loading).
